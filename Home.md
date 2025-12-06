@@ -1,1 +1,55 @@
-Welcome to the apex wiki!
+# Apex Wiki
+
+Welcome to the Apex documentation wiki! Apex is a unified Markdown processor that combines the best features from CommonMark, GitHub Flavored Markdown (GFM), MultiMarkdown, Kramdown, and Marked.
+
+## Quick Links
+
+- **[Getting Started](Getting-Started)** - Your first steps with Apex
+- **[Installation](Installation)** - How to build and install Apex
+- **[Usage](Usage)** - Basic usage examples
+- **[Syntax](Syntax)** - Complete syntax reference for unified mode
+- **[Modes](Modes)** - Understanding processor modes
+- **[Command Line Options](Command-Line-Options)** - All CLI flags explained
+- **[Header IDs](Header-IDs)** - How header IDs are generated
+- **[C API](C-API)** - Programmatic API documentation
+- **[Xcode Integration](Xcode-Integration)** - Using Apex in Xcode projects
+- **[Examples](Examples)** - Practical usage examples
+- **[Troubleshooting](Troubleshooting)** - Common issues and solutions
+
+## What is Apex?
+
+Apex is a fast, C-based Markdown processor that supports multiple compatibility modes:
+
+- **CommonMark** - Pure CommonMark specification
+- **GFM** - GitHub Flavored Markdown
+- **MultiMarkdown** - MultiMarkdown compatibility
+- **Kramdown** - Kramdown compatibility
+- **Unified** - All features enabled (default)
+
+## Key Features
+
+- Multiple processor modes for compatibility
+- Rich syntax extensions (tables, footnotes, math, wiki links, etc.)
+- Automatic header ID generation
+- Relaxed tables (no separator rows required)
+- Critic Markup support
+- File includes and transclusion
+- Metadata blocks and variables
+- Smart typography
+- Pretty-printed HTML output
+
+## Quick Example
+
+```bash
+# Convert a markdown file
+apex document.md > output.html
+
+# Use unified mode (all features)
+apex --mode unified document.md
+
+# Generate standalone HTML document
+apex document.md --standalone --title "My Document"
+```
+
+For more information, see the [Getting Started](Getting-Started) guide.
+
