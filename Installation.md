@@ -16,51 +16,45 @@ Apex must be built from source. This guide covers building on macOS, Linux, and 
 ```bash
 git clone https://github.com/ttscoff/apex.git
 cd apex
+git submodule update --init --recursive
 ```
 
-### 2. Create Build Directory
+### 2. Configure with CMake
 
 ```bash
-mkdir build && cd build
-```
-
-### 3. Configure with CMake
-
-```bash
-cmake ..
+cmake -S . -B build
 ```
 
 This will:
 - Detect your compiler
 - Configure the build system
-- Download and build cmark-gfm (Apex's Markdown parser)
+- Generate the build cache
 
-### 4. Build
+**Important:** You must run the configuration step first. If you get a "could not load cache" error, it means this step hasn't been run yet.
+
+### 3. Build
 
 ```bash
-make
+cmake --build build
 ```
 
-Or for parallel builds:
+This compiles the project using the configured build system.
+
+### 4. Install (Optional)
 
 ```bash
-make -j4
-```
-
-### 5. Install (Optional)
-
-```bash
-sudo make install
+cmake --install build
 ```
 
 This installs:
+
 - `apex` binary to `/usr/local/bin`
 - Libraries to `/usr/local/lib`
 - Headers to `/usr/local/include/apex`
 
 ## Build Outputs
 
-After building, you'll find:
+After building, you'll find in the `build/` directory:
 
 - `apex` - Command-line binary
 - `libapex.dylib` (macOS) or `libapex.so` (Linux) - Shared library
@@ -72,9 +66,15 @@ After building, you'll find:
 To build the macOS framework for Xcode integration:
 
 ```bash
-cd build
-cmake -G Xcode ..
-open Apex.xcodeproj
+cmake -G Xcode -S . -B build
+cmake --build build --target Apex
+```
+
+Or open and build in Xcode directly:
+
+```bash
+cmake -G Xcode -S . -B build
+open build/Apex.xcodeproj
 ```
 
 Then build the "Apex" target in Xcode.
