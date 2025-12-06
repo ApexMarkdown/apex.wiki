@@ -1,15 +1,24 @@
 # Installation
 
-Apex must be built from source. This guide covers building on macOS, Linux, and other Unix-like systems.
+## Quick Install with Homebrew
 
-## Prerequisites
+The easiest way to install Apex on macOS is using [Homebrew](https://brew.sh):
+
+```bash
+brew tap ttscoff/thelab
+brew install ttscoff/thelab/apex
+```
+
+## Building from Source
+
+Apex can also be built from source. This guide covers building on macOS, Linux, and other Unix-like systems.
+
+### Prerequisites
 
 - CMake 3.10 or later
 - C compiler (GCC or Clang)
 - Make
 - Git (for cloning the repository)
-
-## Building from Source
 
 ### 1. Clone the Repository
 

@@ -15,6 +15,7 @@ Welcome to the Apex documentation wiki! Apex is a unified Markdown processor tha
 - **[Xcode Integration](Xcode-Integration)** - Using Apex in Xcode projects
 - **[Examples](Examples)** - Practical usage examples
 - **[Troubleshooting](Troubleshooting)** - Common issues and solutions
+- **[Credits](Credits)** - Acknowledgments and links to related projects
 
 ## What is Apex?
 
