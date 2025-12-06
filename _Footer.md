@@ -1,1 +1,1 @@
-Copyright 2025 Brett Terpstra | MIT License
+Copyright 2025 Brett Terpstra, All Rights Reserved | MIT License
