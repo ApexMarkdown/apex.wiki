@@ -6,6 +6,7 @@ This page documents all syntax features available in **unified mode**. For mode-
 
 ### Headers
 
+**ATX-style headers:**
 ```markdown
 # H1
 ## H2
@@ -13,12 +14,32 @@ This page documents all syntax features available in **unified mode**. For mode-
 #### H4
 ##### H5
 ###### H6
+```
 
+**Setext-style headers:**
+```markdown
 H1 Alternative
 ==============
 
 H2 Alternative
 --------------
+```
+
+**Multi-line setext headers (MMD 6):**
+Setext headers can span multiple lines before the underline. This is supported in **unified** and **MultiMarkdown** modes:
+
+```markdown
+This is
+a multi-line
+setext header
+========
+
+Another
+header
+with
+multiple
+lines
+--------
 ```
 
 ### Emphasis
@@ -31,6 +52,34 @@ __bold__
 ***bold italic***
 ___bold italic___
 ```
+
+### Superscript and Subscript
+
+MultiMarkdown-style superscript and subscript syntax:
+
+```markdown
+H~2~O          # H₂O (subscript - tildes within word)
+m^2             # m² (superscript)
+x^2 + y^2       # x² + y²
+H~2~SO~4~       # H₂SO₄ (multiple subscripts within word)
+~h2o~           # <u>h2o</u> (underline - tildes at word boundaries)
+```
+
+**Syntax rules:**
+- The `^` character creates superscript for the text immediately following it. The superscript stops at the first space, punctuation, or newline.
+- The `~` character creates subscript when used **within a word/identifier** with paired tildes (e.g., `H~2~O`). The subscript ends at the second tilde.
+- When tildes are at word boundaries (e.g., `~text~`), they create underline instead of subscript. This prevents interference with underline/strikethrough syntax.
+
+**Examples:**
+```markdown
+Water: H~2~O           # H₂O (subscript - tildes within word)
+Area: m^2              # m² (superscript)
+Formula: E = mc^2      # E = mc² (superscript)
+Chemical: H~2~SO~4~    # H₂SO₄ (multiple subscripts within word)
+~h2o~                  # <u>h2o</u> (underline - tildes at word boundaries)
+```
+
+This feature is enabled by default in **MultiMarkdown** and **unified** modes. In other modes, use the `--sup-sub` flag to enable it. Use `--no-sup-sub` to disable it in unified or MultiMarkdown modes.
 
 ### Lists
 
@@ -52,6 +101,36 @@ ___bold italic___
 3. Third item
 ```
 
+**Mixed Markers (Unified & MultiMarkdown modes):**
+In unified and MultiMarkdown modes, you can mix different list marker types at the same indentation level. The list will inherit the type from the first item:
+
+```markdown
+1. First numbered item
+* Second item (becomes numbered)
+* Third item (becomes numbered)
+
+* First bullet item
+1. Second item (becomes bullet)
+2. Third item (becomes bullet)
+```
+
+By default, CommonMark and GFM modes create separate lists when marker types change. Use `--mixed-lists` to enable this behavior in other modes, or `--no-mixed-lists` to disable it in unified/MultiMarkdown modes.
+
+**Alpha Lists (Unified mode):**
+In unified mode, you can use alphabetic markers for ordered lists:
+
+```markdown
+a. First item
+b. Second item
+c. Third item
+
+A. First item (uppercase)
+B. Second item (uppercase)
+C. Third item (uppercase)
+```
+
+Alpha lists are automatically converted to HTML with `style="list-style-type: lower-alpha"` or `style="list-style-type: upper-alpha"`. This feature is enabled by default in unified mode. Use `--alpha-lists` to enable in other modes, or `--no-alpha-lists` to disable in unified mode.
+
 **Task Lists:**
 ```markdown
 - [ ] Todo item
@@ -61,16 +140,79 @@ ___bold italic___
 
 ### Links and Images
 
+**Standard Markdown links:**
 ```markdown
 [Link text](https://example.com)
 [Link with title](https://example.com "Title")
+```
 
+**Link titles with different quote styles (MMD 6):**
+Link and image titles can use single quotes, double quotes, or parentheses. This is supported in **unified** and **MultiMarkdown** modes:
+
+```markdown
+[Link with double quotes](https://example.com "Title")
+[Link with single quotes](https://example.com 'Title')
+[Link with parentheses](https://example.com (Title))
+```
+
+**Images:**
+```markdown
 ![Alt text](image.png)
 ![Alt with title](image.png "Image title")
-
-<https://example.com>
-<email@example.com>
 ```
+
+**Image titles with different quote styles (MMD 6):**
+```markdown
+![Image](image.png "Double quote title")
+![Image](image.png 'Single quote title')
+![Image](image.png (Parentheses title))
+```
+
+**Reference-style links and images:**
+Reference-style links and images also support all three quote styles for titles:
+
+```markdown
+[Link text][ref1]
+![Image][img1]
+
+[ref1]: https://example.com "Reference title"
+[ref2]: https://example.com 'Reference title'
+[ref3]: https://example.com (Reference title)
+
+[img1]: image.png "Image title"
+[img2]: image.png 'Image title'
+[img3]: image.png (Image title)
+```
+
+**Autolinks:**
+
+Apex can automatically convert URLs and email addresses into clickable links. Autolinking is enabled by default in **GFM**, **MultiMarkdown**, **Kramdown**, and **unified** modes. It is disabled by default in **CommonMark** mode.
+
+**Angle-bracket autolinks:**
+```markdown
+<https://example.com>
+<http://example.com>
+<mailto:user@example.com>
+```
+
+**Bare URL autolinks:**
+```markdown
+Visit https://example.com for more info.
+Check out http://example.com too.
+```
+
+**Email autolinks:**
+```markdown
+Contact me@example.com for details.
+Send to user@example.com.
+```
+
+**Important notes:**
+- Autolinks are **not** processed inside code spans (`` `code` ``) or code blocks (``` ``` ```)
+- Use `--autolink` to enable autolinking in modes where it's disabled by default
+- Use `--no-autolink` to disable autolinking in modes where it's enabled by default
+- Angle-bracket autolinks (`<url>`) are converted to standard Markdown links during preprocessing
+- Bare URLs and email addresses are also converted to Markdown links during preprocessing
 
 ### Code
 
@@ -100,6 +242,30 @@ def hello():
 > It can span multiple lines.
 >
 > > Nested quotes are supported.
+```
+
+**Lists and definition lists in blockquotes:**
+
+Blockquotes can contain lists and definition lists:
+
+```markdown
+> 1. First item
+> 2. Second item
+>
+> - Unordered item
+> - Another item
+>
+> Term
+> : Definition
+```
+
+Nested blockquotes also support these features:
+
+```markdown
+> > Nested quote
+> > 1. List item
+> > Term
+> > : Definition
 ```
 
 ### Horizontal Rules
@@ -206,6 +372,23 @@ Term with multiple definitions
 : Second definition
 ```
 
+**Definition lists in blockquotes:**
+
+Definition lists work inside blockquotes, including nested blockquotes:
+
+```markdown
+> Term 1
+> : Definition 1
+> Term 2
+> : Definition 2
+
+> > Nested blockquote
+> > Term
+> > : Definition
+```
+
+This allows you to create quoted definitions and maintain proper nesting structure.
+
 ## Math
 
 **Inline math:**
@@ -224,11 +407,18 @@ Math is wrapped in spans with appropriate classes for MathJax or KaTeX.
 
 ## Wiki Links
 
+**Note:** Wiki links are **disabled by default** in all modes. Use `--wikilinks` to enable.
+
 ```markdown
 [[Page Name]]                   # Link to page
 [[Page Name|Display Text]]      # Custom display text
 [[Page Name#Section]]           # Link to section
 [[Page Name#Section|Display]]   # Custom display with section
+```
+
+**Example:**
+```bash
+apex document.md --wikilinks
 ```
 
 ## Critic Markup
@@ -444,9 +634,42 @@ Custom HTML content
 </div>
 ```
 
+### Markdown Inside HTML Blocks
+
+By default, Markdown inside HTML blocks is **not** parsed unless the HTML block contains blank lines. This follows the CommonMark specification:
+
+- **HTML blocks without blank lines**: Content is treated as raw HTML and Markdown is not parsed
+  ```markdown
+  <div>**This is not bold**</div>
+  ```
+  Output: `<div>**This is not bold**</div>`
+
+- **HTML blocks with blank lines**: Content can be parsed as Markdown
+  ```markdown
+  <div>
+
+  **This is bold**
+
+  </div>
+  ```
+  Output: `<div><p><strong>This is bold</strong></p></div>`
+
+To explicitly enable Markdown parsing inside HTML blocks, use the `markdown` attribute (GFM extension):
+
+```markdown
+<div markdown="1">
+## This is a heading
+- List item
+</div>
+```
+
+The `markdown` attribute accepts:
+- `markdown="1"` or `markdown="block"` - Parse block-level Markdown
+- `markdown="span"` - Parse inline Markdown only
+
 ## Related
 
 - [Modes](Modes) - Which syntax is available in each mode
 - [Header IDs](Header-IDs) - Automatic header ID generation
-- [Command Line Options](Command-Line-Options) - Feature flags
+- [Command Line Options](Command-Line-Options) - Feature flags including `--[no-]autolink`, `--[no-]mixed-lists`, `--[no-]alpha-lists`, and `--[no-]sup-sub`
 

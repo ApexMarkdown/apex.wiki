@@ -146,6 +146,86 @@ Disable table support entirely.
 apex document.md --no-tables
 ```
 
+## List Options
+
+### `--[no-]alpha-lists`
+
+Control support for alphabetic list markers (a., b., c. and A., B., C.).
+
+**Default behavior by mode:**
+- **Enabled** in: unified
+- **Disabled** in: commonmark, gfm, mmd, kramdown
+
+Alpha lists are automatically converted to HTML with `style="list-style-type: lower-alpha"` or `style="list-style-type: upper-alpha"`.
+
+**Examples:**
+```bash
+# Enable alpha lists in GFM mode
+apex document.md --mode gfm --alpha-lists
+
+# Disable alpha lists in unified mode
+apex document.md --mode unified --no-alpha-lists
+```
+
+**Input:**
+```markdown
+a. First item
+b. Second item
+c. Third item
+
+A. Uppercase item
+B. Another uppercase
+```
+
+**Output:**
+```html
+<ol style="list-style-type: lower-alpha">
+  <li>First item</li>
+  <li>Second item</li>
+  <li>Third item</li>
+</ol>
+
+<ol style="list-style-type: upper-alpha">
+  <li>Uppercase item</li>
+  <li>Another uppercase</li>
+</ol>
+```
+
+### `--[no-]mixed-lists`
+
+Control whether different list marker types can be mixed at the same indentation level.
+
+**Default behavior by mode:**
+- **Enabled** in: unified, multimarkdown
+- **Disabled** in: commonmark, gfm, kramdown
+
+When enabled, mixed markers inherit the type from the first item in the list.
+
+**Examples:**
+```bash
+# Enable mixed lists in GFM mode
+apex document.md --mode gfm --mixed-lists
+
+# Disable mixed lists in unified mode
+apex document.md --mode unified --no-mixed-lists
+```
+
+**Input with mixed-lists enabled:**
+```markdown
+1. First numbered item
+* Second item (becomes numbered)
+* Third item (becomes numbered)
+```
+
+**Output:**
+```html
+<ol>
+  <li>First numbered item</li>
+  <li>Second item (becomes numbered)</li>
+  <li>Third item (becomes numbered)</li>
+</ol>
+```
+
 ## Feature Flags
 
 ### `--no-footnotes`
@@ -172,6 +252,66 @@ Disable math support.
 apex document.md --no-math
 ```
 
+### `--[no-]autolink`
+
+Control automatic linking of URLs and email addresses.
+
+**Default behavior by mode:**
+- **Enabled** in: GFM, MultiMarkdown, Kramdown, unified
+- **Disabled** in: CommonMark
+
+**What gets autolinked:**
+- Angle-bracket URLs: `<https://example.com>`, `<http://example.com>`, `<mailto:user@example.com>`
+- Bare URLs: `https://example.com`, `http://example.com`
+- Email addresses: `user@example.com`
+
+**Important:** Autolinks are **not** processed inside code spans (`` `code` ``) or code blocks (``` ``` ```).
+
+**Examples:**
+```bash
+# Enable autolinking in CommonMark mode
+apex document.md --mode commonmark --autolink
+
+# Disable autolinking in unified mode
+apex document.md --mode unified --no-autolink
+```
+
+**Input:**
+```markdown
+Visit https://example.com or contact me@example.com.
+See `<https://example.com>` in code.
+```
+
+**Output with autolink enabled:**
+```html
+<p>Visit <a href="https://example.com">https://example.com</a> or contact <a href="me@example.com">me@example.com</a>.</p>
+<p>See <code>&lt;https://example.com&gt;</code> in code.</p>
+```
+
+**Output with autolink disabled:**
+```html
+<p>Visit https://example.com or contact me@example.com.</p>
+<p>See <code>&lt;https://example.com&gt;</code> in code.</p>
+```
+
+### `--obfuscate-emails`
+
+Obfuscate email links (including autolinked emails) by hex-encoding both the `mailto:` href and the visible address. Useful to deter scraping.
+
+**Default:** Off (emails are plain `mailto:` links)
+
+```bash
+# Encode all mailto links in the output
+apex document.md --obfuscate-emails
+```
+
+**Output:**
+```html
+<a href="&#x6D;&#x61;&#x69;&#x6C;&#x74;&#x6F;&#x3A;&#x6D;&#x65;&#x40;&#x65;&#x78;&#x61;&#x6D;&#x70;&#x6C;&#x65;&#x2E;&#x63;&#x6F;&#x6D;">
+&#x6D;&#x65;&#x40;&#x65;&#x78;&#x61;&#x6D;&#x70;&#x6C;&#x65;&#x2E;&#x63;&#x6F;&#x6D;
+</a>
+```
+
 ### `--enable-includes`
 
 Enable file inclusion features.
@@ -186,6 +326,122 @@ Treat newlines as hard breaks (GFM style). Newlines become `<br>` tags.
 
 ```bash
 apex document.md --hardbreaks
+```
+
+### `--[no-]sup-sub`
+
+Control MultiMarkdown-style superscript and subscript syntax.
+
+**Syntax:**
+- The `^` character creates superscript for the text immediately following it. The superscript stops at the first space, punctuation, or newline.
+- The `~` character creates subscript when used **within a word/identifier** with paired tildes (e.g., `H~2~O` creates H₂O). When tildes are at word boundaries (e.g., `~text~`), they create underline instead.
+
+**Important:** Subscript uses **paired tildes within word boundaries**. The tildes must be part of a word/identifier (alphanumeric characters) to create subscript. Tildes at word boundaries create underline.
+
+**Default behavior by mode:**
+- **Enabled** in: unified, multimarkdown
+- **Disabled** in: commonmark, gfm, kramdown
+
+**Examples:**
+```bash
+# Enable sup/sub in GFM mode
+apex document.md --mode gfm --sup-sub
+
+# Disable sup/sub in unified mode
+apex document.md --mode unified --no-sup-sub
+```
+
+**Input:**
+```markdown
+Water: H~2~O          # Subscript (tildes within word)
+Area: m^2              # Superscript
+Formula: E = mc^2      # Superscript
+Chemical: H~2~SO~4~    # Multiple subscripts within word
+~h2o~                  # Underline (tildes at word boundaries)
+```
+
+**Output:**
+```html
+<p>Water: H<sub>2</sub>O</p>
+<p>Area: m<sup>2</sup></p>
+<p>Formula: E = mc<sup>2</sup></p>
+<p>Chemical: H<sub>2</sub>SO<sub>4</sub></p>
+<p><u>h2o</u></p>
+```
+
+### `--[no-]unsafe`
+
+Control whether raw HTML is allowed in output.
+
+**Default behavior by mode:**
+- **Enabled** in: unified, multimarkdown, kramdown
+- **Disabled** in: commonmark, gfm
+
+When disabled, HTML tags are escaped or removed for security (GFM tag filter).
+
+**Examples:**
+```bash
+# Enable raw HTML in GFM mode
+apex document.md --mode gfm --unsafe
+
+# Disable raw HTML in unified mode
+apex document.md --mode unified --no-unsafe
+```
+
+**Input:**
+```markdown
+<div class="custom">Custom HTML</div>
+```
+
+**Output with unsafe enabled:**
+```html
+<div class="custom">Custom HTML</div>
+```
+
+**Output with unsafe disabled (GFM mode):**
+```html
+<p>&lt;div class="custom"&gt;Custom HTML&lt;/div&gt;</p>
+```
+
+### `--[no-]wikilinks`
+
+Control wiki link syntax (`[[PageName]]`).
+
+**Default:** Disabled in all modes
+
+Wiki links must be explicitly enabled with `--wikilinks` to process `[[PageName]]`, `[[Page|Display]]`, and `[[Page#Section]]` syntax.
+
+**Examples:**
+```bash
+# Enable wiki links in unified mode
+apex document.md --mode unified --wikilinks
+
+# Enable wiki links in any mode
+apex document.md --mode gfm --wikilinks
+
+# Disable wiki links (explicit)
+apex document.md --no-wikilinks
+```
+
+**Input:**
+```markdown
+Check out [[Main Page]] for details.
+Or see [[Main Page|the main page]] with custom text.
+Link to [[Main Page#Section]] for a specific section.
+```
+
+**Output with wikilinks enabled:**
+```html
+<p>Check out <a href="Main Page">Main Page</a> for details.</p>
+<p>Or see <a href="Main Page">the main page</a> with custom text.</p>
+<p>Link to <a href="Main Page#Section">Main Page</a> for a specific section.</p>
+```
+
+**Output with wikilinks disabled:**
+```html
+<p>Check out [[Main Page]] for details.</p>
+<p>Or see [[Main Page|the main page]] with custom text.</p>
+<p>Link to [[Main Page#Section]] for a specific section.</p>
 ```
 
 ## Critic Markup Options

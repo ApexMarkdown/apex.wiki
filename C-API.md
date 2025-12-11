@@ -75,6 +75,10 @@ typedef struct {
 
     /* Table options */
     bool relaxed_tables;
+
+    /* List options */
+    bool allow_mixed_list_markers;  /* Allow mixed list markers at same level (inherit type from first item) */
+    bool allow_alpha_lists;  /* Support alpha list markers (a., b., c. and A., B., C.) */
 } apex_options;
 ```
 
@@ -233,6 +237,108 @@ int apex_version_patch(void);
 
 **Returns:** Version component as integer
 
+## List Options
+
+### Mixed List Markers
+
+When `allow_mixed_list_markers` is enabled, lists with different marker types at the same indentation level will inherit the type from the first item. This is enabled by default in **MultiMarkdown** and **Unified** modes.
+
+```c
+apex_options opts = apex_options_for_mode(APEX_MODE_UNIFIED);
+// opts.allow_mixed_list_markers is true by default
+
+// To enable in other modes:
+opts.allow_mixed_list_markers = true;
+
+// To disable in unified/multimarkdown modes:
+opts.allow_mixed_list_markers = false;
+```
+
+**Example markdown:**
+```markdown
+1. First numbered item
+* Second item (becomes numbered)
+* Third item (becomes numbered)
+```
+
+### Alpha Lists
+
+When `allow_alpha_lists` is enabled, alphabetic markers (`a.`, `b.`, `c.` for lower-alpha and `A.`, `B.`, `C.` for upper-alpha) are converted to HTML lists with appropriate `list-style-type` CSS. This is enabled by default in **Unified** mode only.
+
+```c
+apex_options opts = apex_options_for_mode(APEX_MODE_UNIFIED);
+// opts.allow_alpha_lists is true by default
+
+// To enable in other modes:
+opts.allow_alpha_lists = true;
+
+// To disable in unified mode:
+opts.allow_alpha_lists = false;
+```
+
+**Example markdown:**
+```markdown
+a. First item
+b. Second item
+c. Third item
+```
+
+This produces HTML with `style="list-style-type: lower-alpha"` on the `<ol>` tag.
+
+## Feature Flags
+
+All feature flags control whether specific Markdown extensions are enabled:
+
+- `enable_tables` - GFM-style tables
+- `enable_footnotes` - Reference and inline footnotes
+- `enable_definition_lists` - Definition lists (term: definition)
+- `enable_smart_typography` - Smart quotes, dashes, ellipsis
+- `enable_math` - LaTeX math (inline `$...$` and display `$$...$$`)
+- `enable_critic_markup` - Critic Markup for change tracking
+- `enable_wiki_links` - `[[WikiLink]]` syntax
+- `enable_task_lists` - GFM task lists (`- [ ]` and `- [x]`)
+- `enable_attributes` - Inline Attribute Lists (IAL)
+- `enable_callouts` - Bear/Obsidian-style callouts
+- `enable_marked_extensions` - Marked app extensions (TOC, page breaks, etc.)
+
+These are typically enabled/disabled based on the selected mode, but can be overridden.
+
+## Metadata Options
+
+- `strip_metadata` - Remove metadata from output (default: true)
+- `enable_metadata_variables` - Enable `[%key]` variable replacement (default: true in MMD/Kramdown/Unified modes)
+
+## File Inclusion
+
+- `enable_file_includes` - Enable file inclusion syntax (`<<[file.md]`, `{{file.md}}`, `/file.md`)
+- `max_include_depth` - Maximum nesting depth for includes (default: 10)
+- `base_directory` - Base directory for resolving relative include paths (NULL = current directory)
+
+## Output Options
+
+- `unsafe` - Allow raw HTML in output (default: true)
+- `validate_utf8` - Validate UTF-8 encoding (default: true)
+- `github_pre_lang` - Use GitHub-style code block language format (default: true)
+- `standalone` - Generate complete HTML document with `<html>`, `<head>`, `<body>` (default: false)
+- `pretty` - Pretty-print HTML with indentation (default: false)
+- `stylesheet_path` - Path to CSS file to link in `<head>` (requires `standalone`)
+- `document_title` - Title for HTML document (requires `standalone`)
+
+## Line Break Options
+
+- `hardbreaks` - Treat newlines as hard breaks (`<br>`) like GFM (default: false, true in GFM mode)
+- `nobreaks` - Render soft breaks as spaces instead of newlines (default: false)
+
+## Header ID Options
+
+- `generate_header_ids` - Automatically generate IDs for headers (default: true)
+- `header_anchors` - Generate `<a>` anchor tags instead of `id` attributes (default: false)
+- `id_format` - ID format: `0` = GFM (with dashes), `1` = MMD (no dashes), `2` = Kramdown
+
+## Table Options
+
+- `relaxed_tables` - Support tables without separator rows (Kramdown-style, default: true in Unified/Kramdown modes)
+
 ## Complete Example
 
 ```c
@@ -253,10 +359,17 @@ int main() {
         "\n"
         "This has **bold** and a [[WikiLink]].\n"
         "\n"
-        "Math: $E = mc^2$\n";
+        "Math: $E = mc^2$\n"
+        "\n"
+        "1. Mixed markers\n"
+        "* Second item\n"
+        "\n"
+        "a. Alpha list\n"
+        "b. Second alpha\n";
 
     // Use unified mode with all features
     apex_options opts = apex_options_for_mode(APEX_MODE_UNIFIED);
+    // Mixed markers and alpha lists are enabled by default in unified mode
     opts.pretty = true;
     opts.standalone = true;
     opts.document_title = "Test Document";

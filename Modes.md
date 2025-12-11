@@ -28,7 +28,7 @@ Unified mode enables all features from all other modes. This is the default mode
 - ✅ Definition lists
 - ✅ Smart typography
 - ✅ Math support (`$inline$` and `$$display$$`)
-- ✅ Wiki links (`[[Page]]`)
+- ✅ Wiki links (`[[Page]]`) - **Requires `--wikilinks` flag** (disabled by default)
 - ✅ Critic Markup
 - ✅ Callouts
 - ✅ File includes
@@ -170,7 +170,7 @@ Pure CommonMark specification compliance. No extensions.
 | Definition Lists | ✅       | ❌   | ✅   | ✅        | ❌          |
 | Smart Typography | ✅       | ❌   | ✅   | ✅        | ❌          |
 | Math             | ✅       | ❌   | ✅   | ✅        | ❌          |
-| Wiki Links       | ✅       | ❌   | ❌   | ❌        | ❌          |
+| Wiki Links       | ✅*      | ❌   | ❌   | ❌        | ❌          |
 | Critic Markup    | ✅       | ❌   | ❌   | ❌        | ❌          |
 | Callouts         | ✅       | ❌   | ❌   | ❌        | ❌          |
 | File Includes    | ✅       | ❌   | ✅   | ❌        | ❌          |
@@ -178,6 +178,8 @@ Pure CommonMark specification compliance. No extensions.
 | Abbreviations    | ✅       | ❌   | ✅   | ✅        | ❌          |
 | IAL              | ✅       | ❌   | ❌   | ✅        | ❌          |
 | Relaxed Tables   | ✅       | ❌   | ❌   | ✅        | ❌          |
+
+\* Wiki links are available in unified mode but **disabled by default**. Use `--wikilinks` to enable.
 
 ## Choosing a Mode
 
@@ -189,7 +191,7 @@ Pure CommonMark specification compliance. No extensions.
 
 ## Overriding Mode Defaults
 
-In unified mode, you can disable specific features:
+In unified mode, you can enable or disable specific features:
 
 ```bash
 # Unified mode but disable footnotes
@@ -197,6 +199,9 @@ apex --mode unified --no-footnotes document.md
 
 # Unified mode but disable math
 apex --mode unified --no-math document.md
+
+# Enable wiki links (disabled by default)
+apex --mode unified --wikilinks document.md
 ```
 
 ## Related

@@ -218,7 +218,7 @@ Once headers have IDs, you can link to them:
 [Link to section](#getting-started-with-apex)
 ```
 
-Or with wiki links (in unified mode):
+Or with wiki links (requires `--wikilinks` flag):
 
 ```markdown
 [[Document#getting-started-with-apex]]

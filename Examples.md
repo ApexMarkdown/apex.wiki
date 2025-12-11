@@ -86,7 +86,7 @@ apex draft.md --reject > original.html
 
 ## Wiki-Style Documentation
 
-Using wiki links and relaxed tables:
+Using wiki links and relaxed tables (requires `--wikilinks` flag):
 
 ```markdown
 # Wiki Documentation
@@ -101,7 +101,7 @@ one | two | three
 ```
 
 ```bash
-apex wiki.md --mode unified --pretty
+apex wiki.md --mode unified --wikilinks --pretty
 ```
 
 ## Math Document

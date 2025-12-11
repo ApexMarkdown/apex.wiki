@@ -64,9 +64,9 @@ Common issues and solutions when using Apex.
 **Problem:** Wiki links appear as plain text
 
 **Solutions:**
-- Use unified mode: `--mode unified`
-- Enable wiki links: They're enabled by default in unified mode
+- Enable wiki links: Use `--wikilinks` flag (disabled by default in all modes)
 - Check syntax: `[[Page]]` not `[Page]`
+- Example: `apex document.md --wikilinks`
 
 ### File Includes Not Working
 
