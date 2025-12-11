@@ -489,6 +489,93 @@ Bear/Obsidian/Xcode Playground syntax:
 
 CSV and TSV files automatically convert to tables!
 
+### Address Syntax for File Includes
+
+File includes support mmark-style address syntax to include specific line ranges or sections. This works with `{{file}}` and `<<[file]`, `<<(file)`, `<<{file}` syntaxes, but **not** with iA Writer `/file` syntax.
+
+**Line number ranges:**
+```markdown
+{{file.md}}[3,5]        # Include lines 3 to 5 (exclusive of 5)
+{{file.md}}[3,]         # Include from line 3 to end of file
+<<[file.md][1,10]       # Include lines 1 to 10 in Marked syntax
+<<(code.py)[5,15]       # Include lines 5 to 15 in code block
+```
+
+**Regular expression ranges:**
+```markdown
+{{file.md}}[/START/,/END/]     # Include lines between regex matches
+{{file.md}}[/^## /,/^## /]     # Include between heading markers
+<<[file.md][/function/,/^}/]   # Include from function to closing brace
+```
+
+**Prefix option:**
+```markdown
+{{file.md}}[3,5;prefix="C: "]   # Prefix each line with "C: "
+{{code.py}}[1,10;prefix="  "]  # Indent included lines
+```
+
+**Combined examples:**
+```markdown
+# Include lines 10-20 with prefix
+{{example.py}}[10,20;prefix="    "]
+
+# Include from regex match to end
+{{config.md}}[/^## Config/,]
+
+# Include between patterns with prefix
+{{script.sh}}[/# START/,/# END/;prefix="# "]
+```
+
+**Notes:**
+- Line numbers are 1-based
+- End line is exclusive (e.g., `[3,5]` includes lines 3 and 4, not 5)
+- Regex patterns use POSIX extended regular expressions
+- If start pattern is not found, empty content is returned
+- If end pattern is not found, content from start to end of file is included
+- Prefix is applied to each included line
+
+### Address Syntax for File Includes
+
+Apex supports mmark-style address syntax for specifying line ranges and applying prefixes to included files. This works with `{{file}}` and `<<[file]` syntaxes (but not iA Writer `/file` syntax).
+
+**Line number ranges:**
+```markdown
+{{file.md}}[3,5]      # Include lines 3 to 5 (exclusive of 5)
+{{file.md}}[3,]       # Include from line 3 to end of file
+<<[file.md][1,10]     # Include lines 1 to 10
+<<(code.py)[5,15]     # Include lines 5 to 15 from code file
+```
+
+**Regular expression ranges:**
+```markdown
+{{file.md}}[/START/,/END/]           # Include lines between regex matches
+{{file.md}}[/^## Section/,/^## /]     # Include from section to next section
+<<[file.md][/BEGIN/,/END/]            # Include between BEGIN and END markers
+```
+
+**Prefix option:**
+```markdown
+{{file.md}}[3,5;prefix="C: "]         # Prefix each line with "C: "
+{{file.md}}[prefix="> "]              # Prefix all lines with "> "
+<<(code.py)[1,10;prefix="    "]      # Prefix with 4 spaces (indentation)
+```
+
+**Combined examples:**
+```markdown
+{{config.py}}[/def setup/,/^def /;prefix="# "]
+# Includes lines from "def setup" to next "def", with "# " prefix
+
+<<[readme.md][10,20;prefix="> "]
+# Includes lines 10-20 with blockquote prefix
+```
+
+**Notes:**
+- Line numbers are 1-based
+- End line is exclusive (e.g., `[3,5]` includes lines 3 and 4, not 5)
+- Regex patterns use POSIX extended regular expressions
+- Prefix is applied to each included line
+- Address syntax does not apply to iA Writer syntax (`/file`)
+
 ## Metadata
 
 ### YAML Front Matter
