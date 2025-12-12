@@ -141,6 +141,8 @@ By [%author] on [%date]
 Content here...
 ```
 
+See [Metadata Transforms](Metadata-Transforms) for information on transforming metadata values with `[%key:transform]` syntax.
+
 ```bash
 apex report.md --mode mmd --standalone
 ```

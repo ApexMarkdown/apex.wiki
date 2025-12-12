@@ -620,6 +620,22 @@ version: 0.1.0
 Version: [%version]
 ```
 
+You can also transform metadata values using the `[%key:transform]` syntax. See [Metadata Transforms](Metadata-Transforms) for a complete guide to available transforms.
+
+**External Metadata Sources:**
+
+Metadata can also be loaded from external files or specified on the command line:
+
+- **`--meta-file FILE`**: Load metadata from an external file (YAML, MMD, or Pandoc format, auto-detected)
+- **`--meta KEY=VALUE`**: Set metadata from the command line (supports multiple flags and comma-separated pairs)
+
+Metadata precedence (highest to lowest):
+1. Command-line metadata (`--meta`)
+2. Document metadata (in the document)
+3. File metadata (`--meta-file`)
+
+See [Command Line Options](Command-Line-Options) for details.
+
 ## Abbreviations
 
 **Classic MMD syntax:**

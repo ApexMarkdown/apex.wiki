@@ -320,6 +320,141 @@ Enable file inclusion features.
 apex document.md --enable-includes
 ```
 
+## Image Embedding
+
+### `--embed-images`
+
+Embed local images as base64 data URLs in HTML output.
+
+**Behavior:**
+- Only **local images** (file paths) are embedded
+- **Remote images** (http://, https://, //) are **not** processed and remain as URLs
+- Images are read from the filesystem and encoded as base64
+- Relative paths are resolved using the base directory (see `--base-dir`)
+- Images that are already data URLs are not processed again
+- If an image file doesn't exist, the original path is preserved
+
+**Supported image formats:**
+- JPEG (`.jpg`, `.jpeg`)
+- PNG (`.png`)
+- GIF (`.gif`)
+- WebP (`.webp`)
+- SVG (`.svg`)
+- BMP (`.bmp`)
+- ICO (`.ico`)
+
+**Examples:**
+```bash
+# Embed local images
+apex document.md --embed-images
+
+# Embed images with custom base directory
+apex document.md --embed-images --base-dir /path/to/images
+```
+
+**Input:**
+```markdown
+![Local Image](images/photo.png)
+![Remote Image](https://example.com/image.jpg)
+![Already Embedded](data:image/png;base64,iVBORw0KGgo...)
+```
+
+**Output with `--embed-images`:**
+```html
+<img src="data:image/png;base64,iVBORw0KGgo..." alt="Local Image">
+<img src="https://example.com/image.jpg" alt="Remote Image">
+<img src="data:image/png;base64,iVBORw0KGgo..." alt="Already Embedded">
+```
+
+## Path Resolution
+
+### `--base-dir DIR`
+
+Set the base directory for resolving relative paths.
+
+**Used for:**
+- Image embedding (with `--embed-images`)
+- File includes/transclusions
+- Resolving relative paths when reading from stdin
+- Resolving relative paths when the working directory differs from the document location
+
+**Behavior:**
+- If not specified and reading from a **file**, the base directory is automatically set to the input file's directory
+- When reading from **stdin**, this flag must be used to resolve relative paths
+- Absolute paths are not affected by this setting
+- Relative paths are resolved by combining the base directory with the relative path
+
+**Examples:**
+```bash
+# Read from file (base directory auto-set to file's directory)
+apex document.md --embed-images
+
+# Read from stdin with base directory
+cat document.md | apex --base-dir /path/to/document --embed-images
+
+# Override auto-detected base directory
+apex document.md --base-dir /custom/path --embed-images
+
+# Use for includes
+apex document.md --base-dir /path/to/project --enable-includes
+```
+
+**Input (reading from stdin):**
+```markdown
+![Image](images/photo.png)
+```
+
+**Without `--base-dir`:**
+```html
+<!-- Image not found, path preserved -->
+<img src="images/photo.png" alt="Image">
+```
+
+**With `--base-dir /path/to/document`:**
+```html
+<!-- Image found at /path/to/document/images/photo.png and embedded -->
+<img src="data:image/png;base64,..." alt="Image">
+```
+
+
+### `--[no-]transforms`
+
+Control metadata variable transforms. Enables `[%key:transform]` syntax for transforming metadata values.
+
+**Default behavior by mode:**
+- **Enabled** in: unified (default)
+- **Disabled** in: commonmark, gfm, mmd, kramdown
+
+**Examples:**
+```bash
+# Enable transforms in GFM mode
+apex document.md --mode gfm --transforms
+
+# Disable transforms in unified mode
+apex document.md --mode unified --no-transforms
+```
+
+**Input:**
+```markdown
+---
+title: hello world
+---
+
+# [%title:upper]
+```
+
+**Output with transforms enabled:**
+```html
+<h1>HELLO WORLD</h1>
+```
+
+**Output with transforms disabled:**
+```html
+<h1>[%title:upper]</h1>
+```
+
+For complete documentation of available transforms, see [Metadata Transforms](Metadata-Transforms).
+
 ### `--hardbreaks`
 
 Treat newlines as hard breaks (GFM style). Newlines become `<br>` tags.

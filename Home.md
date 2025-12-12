@@ -10,6 +10,7 @@ Welcome to the Apex documentation wiki! Apex is a unified Markdown processor tha
 - **[Syntax](Syntax)** - Complete syntax reference for unified mode
 - **[Modes](Modes)** - Understanding processor modes
 - **[Command Line Options](Command-Line-Options)** - All CLI flags explained
+- **[Metadata Transforms](Metadata-Transforms)** - Transform metadata values with `[%key:transform]`
 - **[Header IDs](Header-IDs)** - How header IDs are generated
 - **[C API](C-API)** - Programmatic API documentation
 - **[Xcode Integration](Xcode-Integration)** - Using Apex in Xcode projects
@@ -35,7 +36,7 @@ Apex is a fast, C-based Markdown processor that supports multiple compatibility 
 - Relaxed tables (no separator rows required)
 - Critic Markup support
 - File includes and transclusion
-- Metadata blocks and variables
+- Metadata blocks and variables (see [Metadata Transforms](Metadata-Transforms))
 - Smart typography
 - Pretty-printed HTML output
 

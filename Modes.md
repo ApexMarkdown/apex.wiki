@@ -33,7 +33,7 @@ Unified mode enables all features from all other modes. This is the default mode
 - ✅ Callouts
 - ✅ File includes
 - ✅ Metadata blocks (YAML, MMD, Pandoc)
-- ✅ Metadata variables (`[%key]`)
+- ✅ Metadata variables (`[%key]`) - See [Metadata Transforms](Metadata-Transforms) for transform syntax - See [Metadata Transforms](Metadata-Transforms) for transform syntax
 - ✅ Abbreviations
 - ✅ Inline Attribute Lists (IAL)
 - ✅ Relaxed tables (default)
@@ -91,7 +91,7 @@ MultiMarkdown compatibility mode.
 - ✅ Smart typography
 - ✅ Math support
 - ✅ Metadata blocks (YAML, MMD, Pandoc)
-- ✅ Metadata variables (`[%key]`)
+- ✅ Metadata variables (`[%key]`) - See [Metadata Transforms](Metadata-Transforms) for transform syntax
 - ✅ Abbreviations
 - ✅ File includes
 
