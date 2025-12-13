@@ -6,6 +6,7 @@
 - **[Syntax](Syntax)** - Complete syntax reference for unified mode
 - **[Modes](Modes)** - Understanding processor modes
 - **[Command Line Options](Command-Line-Options)** - All CLI flags explained
+- **[Citations](Citations)** - Citations and bibliography guide
 - **[Metadata Transforms](Metadata-Transforms)** - Transform metadata values with `[%key:transform]`
 - **[Header IDs](Header-IDs)** - How header IDs are generated
 - **[C API](C-API)** - Programmatic API documentation

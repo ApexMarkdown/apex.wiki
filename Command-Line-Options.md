@@ -455,6 +455,254 @@ title: hello world
 
 For complete documentation of available transforms, see [Metadata Transforms](Metadata-Transforms).
 
+## Metadata Options
+
+### `--meta-file FILE`
+
+Load metadata from an external file. The file format is auto-detected (YAML, MultiMarkdown, or Pandoc format).
+
+**Supported formats:**
+- **YAML** (`.yml`, `.yaml`, or `---` delimited blocks)
+- **MultiMarkdown** (key: value pairs)
+- **Pandoc** (`%` lines)
+
+**Metadata precedence (highest to lowest):**
+1. Command-line metadata (`--meta`)
+2. Document metadata (in the document itself)
+3. File metadata (`--meta-file`)
+
+**Example:**
+```bash
+apex document.md --meta-file defaults.yml
+```
+
+**Reusable Metadata Files:**
+
+You can create reusable metadata files for common settings like language and quotes language. This is especially useful for maintaining consistent settings across multiple documents.
+
+**Example metadata file (`lang-fr.yml`):**
+```yaml
+---
+language: fr
+quoteslanguage: french
+---
+```
+
+**Note:** In YAML, keys with spaces must be quoted (e.g., `"Quotes Language": french`). Since Apex normalizes metadata keys (removes spaces, case-insensitive), you can use keys without spaces for cleaner YAML syntax. Both `quoteslanguage` and `"Quotes Language"` will work.
+
+**Example metadata file (`lang-de.mmd`):**
+```
+Language: de
+Quotes Language: german
+```
+
+**Note:** MultiMarkdown format allows spaces in keys, so `Quotes Language` works without quotes.
+
+**Usage:**
+```bash
+# Use French language settings for all documents
+apex document1.md --meta-file lang-fr.yml
+apex document2.md --meta-file lang-fr.yml
+
+# Use German language settings
+apex document.md --meta-file lang-de.mmd
+```
+
+**Benefits:**
+- **Consistency**: Ensure all documents use the same language settings
+- **Reusability**: Define language and quotes language once, use across many documents
+- **Maintainability**: Update language settings in one place
+- **Flexibility**: Override with document-specific metadata or command-line flags when needed
+
+**Note:** The `language` metadata sets the HTML `lang` attribute in standalone documents, and if `Quotes Language` is not specified, it will automatically use the `language` value for quote styling.
+
+### `--meta KEY=VALUE`
+
+Set metadata from the command line. Can be used multiple times or with comma-separated pairs.
+
+**Examples:**
+```bash
+# Single metadata value
+apex document.md --meta title="My Document"
+
+# Multiple metadata values
+apex document.md --meta title="My Document" --meta author="John Doe"
+
+# Comma-separated pairs
+apex document.md --meta title="My Document",author="John Doe"
+
+# Quoted values with spaces
+apex document.md --meta title="My Document Title"
+```
+
+**Precedence:** Command-line metadata overrides both document metadata and file metadata.
+
+## Citations and Bibliography
+
+### `--bibliography FILE`
+
+Specify a bibliography file in BibTeX, CSL JSON, or CSL YAML format. Can be used multiple times to load multiple bibliography files.
+
+**Supported formats:**
+- **BibTeX** (`.bib`) - Standard bibliography format
+- **CSL JSON** (`.json`) - Citation Style Language JSON format
+- **CSL YAML** (`.yml`, `.yaml`) - Citation Style Language YAML format
+
+**Behavior:**
+- Citations are automatically enabled when this option is used
+- Bibliography can also be specified in document metadata (see [Citations](Citations))
+- Multiple bibliography files are merged together
+- Relative paths are resolved using the base directory (see `--base-dir`)
+
+**Examples:**
+```bash
+# Single bibliography file
+apex document.md --bibliography refs.bib
+
+# Multiple bibliography files
+apex document.md --bibliography refs1.bib --bibliography refs2.bib
+
+# With base directory for relative paths
+apex document.md --bibliography references.bib --base-dir /path/to/docs
+```
+
+**Input:**
+```markdown
+See [@doe99] for details.
+
+<!-- REFERENCES -->
+```
+
+**Output:**
+```html
+<p>See <span class="citation" data-cites="doe99">(Doe, John 1999)</span> for details.</p>
+<div id="refs" class="references csl-bib-body">
+<div id="ref-doe99" class="csl-entry">Doe, John 1999. <em>Article Title</em>. <em>Journal Name</em> 1: 1--10</div>
+</div>
+```
+
+### `--csl FILE`
+
+Specify a Citation Style Language (CSL) file for formatting citations and bibliography.
+
+**Behavior:**
+- Citations are automatically enabled when this option is used
+- CSL file can also be specified in document metadata
+- If no CSL file is specified, a default author-date style is used
+
+**Example:**
+```bash
+apex document.md --bibliography refs.bib --csl apa.csl
+```
+
+### `--no-bibliography`
+
+Suppress bibliography output even when citations are present in the document.
+
+**Example:**
+```bash
+apex document.md --bibliography refs.bib --no-bibliography
+```
+
+**Note:** Citations will still be processed and formatted, but the bibliography section will not be generated.
+
+### `--link-citations`
+
+Link citations to their corresponding bibliography entries. Citations will include `href` attributes pointing to the bibliography entry.
+
+**Example:**
+```bash
+apex document.md --bibliography refs.bib --link-citations
+```
+
+**Output with `--link-citations`:**
+```html
+<p>See <a href="#ref-doe99" class="citation" data-cites="doe99">(Doe, John 1999)</a> for details.</p>
+```
+
+**Output without `--link-citations`:**
+```html
+<p>See <span class="citation" data-cites="doe99">(Doe, John 1999)</span> for details.</p>
+```
+
+### `--show-tooltips`
+
+Enable tooltips on citations when hovering (requires CSS support).
+
+**Example:**
+```bash
+apex document.md --bibliography refs.bib --show-tooltips
+```
+
+**Note:** This adds `title` attributes to citation links. CSS is required to style the tooltips.
+
+For complete documentation of citation syntax and bibliography features, see [Citations](Citations).
+
+## Indices
+
+**Note:** Indices are supported in **MultiMarkdown** and **unified** modes. Enabled by default in these modes.
+
+### `--indices`
+
+Enable index processing with both mmark and TextIndex syntax support.
+
+**Default:** Enabled in MultiMarkdown and unified modes
+
+**Behavior:**
+- Enables both mmark syntax (`(!item)`, `(!item, subitem)`, `(!!item, subitem)`) and TextIndex syntax (`{^}`, `[term]{^}`)
+- Index entries are collected during parsing
+- Index is automatically generated at the end of the document or at `<!--INDEX-->` marker
+- Entries are sorted alphabetically and can be grouped by first letter
+
+**Example:**
+```bash
+apex document.md --indices
+```
+
+**Input:**
+```markdown
+This is about protocols (!Protocol).
+
+And implementations (!Implementation).
+```
+
+**Output:**
+```html
+<p>This is about protocols <span class="index" id="idxref:0"></span>.</p>
+<p>And implementations <span class="index" id="idxref:1"></span>.</p>
+<h1 id="index-section">Index</h1>
+<div class="index">
+...
+</div>
+```
+
+### `--no-indices`
+
+Disable index processing entirely.
+
+**Example:**
+```bash
+apex document.md --no-indices
+```
+
+**Note:** When disabled, index syntax is treated as plain text and no index markers or index section are generated.
+
+### `--no-index`
+
+Suppress index generation while still creating index markers in the document.
+
+**Example:**
+```bash
+apex document.md --no-index
+```
+
+**Behavior:**
+- Index markers (`<span class="index">`) are still created in the document
+- Index section is not generated at the end
+- Useful when you want to mark terms but generate the index separately
+
+For complete documentation of index syntax, see [Syntax](Syntax#indices).
+
 ### `--hardbreaks`
 
 Treat newlines as hard breaks (GFM style). Newlines become `<br>` tags.
@@ -686,6 +934,19 @@ apex draft.md --accept
 
 # Revert all changes (original version)
 apex draft.md --reject
+```
+
+### Academic Document with Citations
+
+```bash
+# Process document with bibliography
+apex paper.md --bibliography refs.bib
+
+# With citation style and linked citations
+apex paper.md --bibliography refs.bib --csl apa.csl --link-citations
+
+# Multiple bibliography files
+apex paper.md --bibliography refs1.bib --bibliography refs2.bib
 ```
 
 ## Related

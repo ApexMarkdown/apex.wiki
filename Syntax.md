@@ -389,6 +389,174 @@ Definition lists work inside blockquotes, including nested blockquotes:
 
 This allows you to create quoted definitions and maintain proper nesting structure.
 
+## Citations
+
+**Note:** Citations are supported in **MultiMarkdown** and **unified** modes. A bibliography file must be provided via `--bibliography` flag or document metadata.
+
+### Pandoc Citation Syntax
+
+**Basic citation:**
+```markdown
+See [@doe99] for details.
+```
+
+**Multiple citations:**
+```markdown
+See [@doe99; @smith2000; @smith2004] for more information.
+```
+
+**Author in text:**
+```markdown
+@smith04 says blah.
+```
+
+**Author suppressed:**
+```markdown
+Smith says blah [-@smith04].
+```
+
+**With locator:**
+```markdown
+@smith04 [p. 33] says blah.
+```
+
+### MultiMarkdown Citation Syntax
+
+**Basic citation:**
+```markdown
+This is a statement[#Doe:2006].
+```
+
+**With locator:**
+```markdown
+This is a statement[p. 23][#Doe:2006].
+```
+
+**Inline citation:**
+```markdown
+As per Doe.[#John Doe. *A Totally Fake Book 1*. Vanity Press, 2006.]
+```
+
+### mmark Citation Syntax
+
+**Basic citation:**
+```markdown
+This references [@RFC2535].
+```
+
+**Normative citation:**
+```markdown
+This references [@!RFC1034] (normative).
+```
+
+**Multiple citations:**
+```markdown
+Multiple citations: [@RFC1034;@RFC1035].
+```
+
+**Combined reference:**
+```markdown
+Combined reference: [@RFC1034@STD3].
+```
+
+### Bibliography
+
+Bibliography is automatically generated from cited entries and inserted at the `<!-- REFERENCES -->` marker or appended to the end of the document.
+
+**Bibliography marker:**
+```markdown
+## References
+
+<!-- REFERENCES -->
+```
+
+**Bibliography in metadata:**
+```markdown
+---
+bibliography: references.bib
+---
+
+See [@doe99] for details.
+```
+
+**Multiple bibliography files:**
+```markdown
+---
+bibliography:
+  - refs1.bib
+  - refs2.bib
+---
+```
+
+For complete documentation of citations and bibliography, see [Citations](Citations).
+
+## Indices
+
+**Note:** Indices are supported in **MultiMarkdown** and **unified** modes. Enabled by default in these modes.
+
+### mmark Index Syntax
+
+**Basic index entry:**
+```markdown
+This is about protocols (!Protocol).
+```
+
+**Sub-item entry:**
+```markdown
+HTTP/1.1 (!HTTP, HTTP/1.1) is a protocol version.
+```
+
+**Primary entry (bold in index):**
+```markdown
+This is a primary topic (!!Primary Topic, Sub Topic).
+```
+
+**Multiple entries:**
+```markdown
+Protocols (!Protocol) and implementations (!Implementation) are important.
+```
+
+### TextIndex Syntax
+
+**Basic syntax (indexes preceding word):**
+```markdown
+Most mechanical keyboard firmware{^} supports key combinations.
+```
+
+**Explicit term:**
+```markdown
+This uses [key combinations]{^} for indexing.
+```
+
+**With parameters:**
+```markdown
+Term{^param1 param2}
+```
+
+### Index Generation
+
+The index is automatically generated at the end of the document or at the `<!--INDEX-->` marker if present:
+
+```markdown
+# Document
+
+This is about protocols (!Protocol).
+
+<!--INDEX-->
+
+More content after the index.
+```
+
+**Index features:**
+- Entries are sorted alphabetically
+- Can be grouped by first letter (default)
+- Sub-items are nested under main terms
+- Primary entries are marked (typically bold)
+- Each entry links back to its location in the document
+
+**Suppress index:**
+Use `--no-index` to suppress index generation while still creating index markers.
+
 ## Math
 
 **Inline math:**
@@ -634,7 +802,42 @@ Metadata precedence (highest to lowest):
 2. Document metadata (in the document)
 3. File metadata (`--meta-file`)
 
-See [Command Line Options](Command-Line-Options) for details.
+**Reusable Metadata Files:**
+
+You can create reusable metadata files for common settings like language and quotes language. This is especially useful for maintaining consistent settings across multiple documents.
+
+**Example metadata file (`lang-fr.yml`):**
+```yaml
+---
+language: fr
+quoteslanguage: french
+---
+```
+
+**Note:** In YAML, keys with spaces must be quoted (e.g., `"Quotes Language": french`). Since Apex normalizes metadata keys (removes spaces, case-insensitive), you can use keys without spaces for cleaner YAML syntax. Both `quoteslanguage` and `"Quotes Language"` will work.
+
+**Example metadata file (`lang-de.mmd`):**
+```
+Language: de
+Quotes Language: german
+```
+
+**Note:** MultiMarkdown format allows spaces in keys, so `Quotes Language` works without quotes.
+
+**Usage:**
+```bash
+# Use French language settings for all documents
+apex document1.md --meta-file lang-fr.yml
+apex document2.md --meta-file lang-fr.yml
+```
+
+**Benefits:**
+- **Consistency**: Ensure all documents use the same language settings
+- **Reusability**: Define language and quotes language once, use across many documents
+- **Maintainability**: Update language settings in one place
+- **Automatic fallback**: If `Quotes Language` is not specified, it automatically uses the `language` value
+
+See [Command Line Options](Command-Line-Options) for complete documentation of metadata options.
 
 ## Abbreviations
 
