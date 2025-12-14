@@ -9,6 +9,14 @@ brew tap ttscoff/thelab
 brew install ttscoff/thelab/apex
 ```
 
+## Pre-built Binaries
+
+Download pre-built binaries from the [latest release](https://github.com/ttscoff/apex/releases/latest). Binaries are available for:
+- macOS (Universal binary for arm64 and x86_64)
+- Linux (x86_64 and arm64)
+
+Simply download the appropriate archive for your platform, extract it, and add the `apex` binary to your PATH.
+
 ## Building from Source
 
 Apex can also be built from source. This guide covers building on macOS, Linux, and other Unix-like systems.

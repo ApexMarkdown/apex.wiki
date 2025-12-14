@@ -312,12 +312,13 @@ apex document.md --obfuscate-emails
 </a>
 ```
 
-### `--enable-includes`
+### `--includes`, `--no-includes`
 
-Enable file inclusion features.
+Enable or disable file inclusion features. Enabled by default in unified mode.
 
 ```bash
-apex document.md --enable-includes
+apex document.md --includes
+apex document.md --no-includes
 ```
 
 ## Image Embedding
@@ -396,7 +397,7 @@ cat document.md | apex --base-dir /path/to/document --embed-images
 apex document.md --base-dir /custom/path --embed-images
 
 # Use for includes
-apex document.md --base-dir /path/to/project --enable-includes
+apex document.md --base-dir /path/to/project --includes
 ```
 
 **Input (reading from stdin):**

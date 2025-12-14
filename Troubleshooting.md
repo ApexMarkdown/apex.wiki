@@ -73,7 +73,7 @@ Common issues and solutions when using Apex.
 **Problem:** Include syntax not processed
 
 **Solutions:**
-- Enable includes: Use `--enable-includes` flag
+- Enable includes: Use `--includes` flag (enabled by default in unified mode)
 - Check file paths: Relative to document or use `base_directory` in API
 - Verify syntax: `<<[file.md]` or `{{file.md}}`
 
