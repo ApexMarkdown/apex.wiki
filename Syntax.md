@@ -837,7 +837,23 @@ apex document2.md --meta-file lang-fr.yml
 - **Maintainability**: Update language settings in one place
 - **Automatic fallback**: If `Quotes Language` is not specified, it automatically uses the `language` value
 
-See [Command Line Options](Command-Line-Options) for complete documentation of metadata options.
+**Controlling Command-Line Options via Metadata:**
+
+Most command-line options can be controlled via metadata, allowing per-document configuration. Boolean options accept `true`/`false`, `yes`/`no`, or `1`/`0` (case-insensitive). String options use the value directly.
+
+**Example:**
+```yaml
+---
+indices: false
+wikilinks: true
+bibliography: references.bib
+title: My Research Paper
+pretty: true
+standalone: true
+---
+```
+
+This enables batch processing where each file can have its own configuration. See [Command Line Options](Command-Line-Options) for complete documentation of metadata options and which options can be controlled via metadata.
 
 ## Abbreviations
 

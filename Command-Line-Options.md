@@ -538,6 +538,55 @@ apex document.md --meta title="My Document Title"
 
 **Precedence:** Command-line metadata overrides both document metadata and file metadata.
 
+### Controlling Options via Metadata
+
+Most command-line options can be controlled via document metadata, allowing different files to be processed with different settings when processing batches. This enables per-document configuration without needing separate command-line invocations.
+
+**Boolean options** accept `true`/`false`, `yes`/`no`, or `1`/`0` (case-insensitive, downcased). **String options** use the value directly.
+
+**Supported boolean options:**
+- `indices`, `wikilinks`, `includes`, `relaxed-tables`, `alpha-lists`, `mixed-lists`
+- `sup-sub`, `autolink`, `transforms`, `unsafe`, `tables`, `footnotes`
+- `smart`, `math`, `ids`, `header-anchors`, `embed-images`
+- `link-citations`, `show-tooltips`, `suppress-bibliography`, `suppress-index`
+- `group-index-by-letter`, `obfuscate-emails`, `pretty`, `standalone`, `hardbreaks`
+
+**Supported string options:**
+- `bibliography`, `csl`, `title`, `style` (or `css`), `id-format`, `base-dir`, `mode`
+
+**Example YAML front matter:**
+```yaml
+---
+indices: false
+wikilinks: true
+bibliography: references.bib
+title: My Research Paper
+pretty: true
+standalone: true
+---
+```
+
+**Example MultiMarkdown metadata:**
+```
+indices: false
+wikilinks: true
+bibliography: references.bib
+title: My Research Paper
+```
+
+**Batch Processing:**
+When processing multiple files with `apex *.md`, each file can use its own configuration via metadata. You can also use `--meta-file` to specify a shared configuration file that applies to all processed files.
+
+```bash
+# Process all markdown files, each with its own configuration
+apex *.md
+
+# Process all files with a shared configuration file
+apex *.md --meta-file defaults.yml
+```
+
+**Note:** If `mode` is specified in metadata, it resets all options to that mode's defaults before applying other metadata options. This ensures mode-specific defaults are applied first.
+
 ## Citations and Bibliography
 
 ### `--bibliography FILE`
