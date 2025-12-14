@@ -1,5 +1,7 @@
 # Apex Wiki
 
+![](apex-header-2-rb@2x.webp)
+
 Welcome to the Apex documentation wiki! Apex is a unified Markdown processor that combines the best features from CommonMark, GitHub Flavored Markdown (GFM), MultiMarkdown, Kramdown, and Marked.
 
 ## Quick Links
