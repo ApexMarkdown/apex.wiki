@@ -863,11 +863,11 @@ Or see [[Main Page|the main page]] with custom text.
 Link to [[Main Page#Section]] for a specific section.
 ```
 
-**Output with wikilinks enabled:**
+**Output with wikilinks enabled (default - spaces converted to dashes):**
 ```html
-<p>Check out <a href="Main Page">Main Page</a> for details.</p>
-<p>Or see <a href="Main Page">the main page</a> with custom text.</p>
-<p>Link to <a href="Main Page#Section">Main Page</a> for a specific section.</p>
+<p>Check out <a href="Main-Page">Main Page</a> for details.</p>
+<p>Or see <a href="Main-Page">the main page</a> with custom text.</p>
+<p>Link to <a href="Main-Page#Section">Main Page</a> for a specific section.</p>
 ```
 
 **Output with wikilinks disabled:**
@@ -875,6 +875,63 @@ Link to [[Main Page#Section]] for a specific section.
 <p>Check out [[Main Page]] for details.</p>
 <p>Or see [[Main Page|the main page]] with custom text.</p>
 <p>Link to [[Main Page#Section]] for a specific section.</p>
+```
+
+### `--wikilink-space MODE`
+
+Control how spaces in wiki link page names are handled in the generated URL.
+
+**Default:** `dash` (spaces converted to dashes)
+
+**Options:**
+- `dash` - Convert spaces to dashes: `[[Home Page]]` → `href="Home-Page"`
+- `none` - Remove spaces: `[[Home Page]]` → `href="HomePage"`
+- `underscore` - Convert spaces to underscores: `[[Home Page]]` → `href="Home_Page"`
+- `space` - Keep spaces (rendered as `%20` in HTML): `[[Home Page]]` → `href="Home%20Page"`
+
+**Examples:**
+```bash
+# Use dashes (default)
+apex document.md --wikilinks --wikilink-space dash
+
+# Remove spaces
+apex document.md --wikilinks --wikilink-space none
+
+# Use underscores
+apex document.md --wikilinks --wikilink-space underscore
+
+# Keep spaces (not recommended for URLs)
+apex document.md --wikilinks --wikilink-space space
+```
+
+### `--wikilink-extension EXT`
+
+Add a file extension to wiki link URLs.
+
+**Default:** No extension
+
+The extension is automatically prefixed with a dot if not provided. For example, `--wikilink-extension html` creates `href="Page.html"` and `--wikilink-extension .html` also creates `href="Page.html"`.
+
+**Examples:**
+```bash
+# Add .html extension
+apex document.md --wikilinks --wikilink-extension html
+
+# Add .md extension
+apex document.md --wikilinks --wikilink-extension md
+
+# Combine with space mode
+apex document.md --wikilinks --wikilink-space dash --wikilink-extension html
+```
+
+**Input:**
+```markdown
+See [[Home Page]] for details.
+```
+
+**Output with `--wikilink-space dash --wikilink-extension html`:**
+```html
+<p>See <a href="Home-Page.html">Home Page</a> for details.</p>
 ```
 
 ## Critic Markup Options

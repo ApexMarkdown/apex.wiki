@@ -645,8 +645,13 @@ Bear/Obsidian/Xcode Playground syntax:
 **MultiMarkdown transclusion:**
 ```markdown
 {{file.md}}      # Include file
-{{*.md}}         # Wildcard include
+{{file.*}}       # Prefer file.html, file.md, file.txt, file.tex (in that order)
+{{*.md}}         # Glob include (first matching .md file)
+{{c?de.py}}      # ? wildcard (e.g. resolves to code.py)
 ```
+
+`{{file.*}}` implements MultiMarkdown-style wildcard resolution, trying common extensions in a preferred order.
+Patterns containing `*`, `?`, `[]`, or `{}` are treated as glob patterns and resolved relative to the current transclude base (see metadata `transclude base`).
 
 **iA Writer syntax:**
 ```markdown
@@ -655,7 +660,7 @@ Bear/Obsidian/Xcode Playground syntax:
 /document.md     # Auto-detects as Markdown
 ```
 
-CSV and TSV files automatically convert to tables!
+CSV and TSV files automatically convert to tables.
 
 ### Address Syntax for File Includes
 
@@ -899,6 +904,16 @@ Multiple marker formats:
 <!--TOC max2 min1-->    # With depth control
 {{TOC}}                 # MMD style
 {{TOC:2-4}}            # With range
+{:toc}                  # Kramdown IAL marker (uses same TOC engine)
+```
+
+Headings with the `.no_toc` class are excluded from the generated TOC:
+
+```markdown
+# Contents
+{:.no_toc}
+
+{:toc}
 ```
 
 ## Smart Typography
@@ -952,7 +967,7 @@ Raw HTML is supported (when `unsafe` option is enabled, which is default):
 
 ```markdown
 <div class="custom">
-Custom HTML content
+  <p>This is raw HTML inside Markdown.</p>
 </div>
 ```
 
