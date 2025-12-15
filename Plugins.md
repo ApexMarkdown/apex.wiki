@@ -1,0 +1,537 @@
+## Plugins
+
+Apex supports a lightweight plugin system that lets you add new syntax and post‑processing behavior **without patching the core**. Plugins can be small scripts (Ruby, Python, etc.) or simple declarative regex rules defined in YAML.
+
+This page covers:
+
+- **Where plugins live**
+- **How to enable/disable plugins**
+- **Processing phases**
+- **Plugin manifest format (`plugin.yml`)**
+- **External handler plugins (scripts/commands)**
+- **Declarative regex plugins (pure YAML)**
+- **Support directory and environment variables**
+- **Plugin metadata for directories and installers**
+- **Installing plugins from the directory**
+- **Examples: `kbd` liquid tag and `:emoji:` spans**
+
+---
+
+## Enabling and disabling plugins
+
+By design, **plugins are disabled by default** so Apex’s performance and behavior are unchanged unless you explicitly opt in.
+
+- **CLI flags**
+  - **Enable plugins**: `apex --plugins input.md`
+  - **Disable plugins**: `apex --no-plugins input.md`
+
+- **Metadata keys** (in the document’s front matter)
+  - Any of these keys are recognized (case-insensitive):
+    - `plugins`
+    - `enable-plugins`
+    - `enable_plugins`
+  - Example:
+
+    ```yaml
+    ---
+    title: Plugin demo
+    plugins: true
+    ---
+    ```
+
+- **Precedence**
+  - If metadata enables or disables plugins, you can still override it from the CLI:
+    - `--plugins` forces plugins **on**
+    - `--no-plugins` forces plugins **off**
+  - CLI flags always win over metadata.
+
+If you never set `plugins: true` or pass `--plugins`, Apex will not load or run any plugins.
+
+---
+
+## Where plugins live
+
+Plugins are discovered from **two locations**, in this order:
+
+- **Project-local plugins**
+  - Directory: `.apex/plugins/` in the same project as your documents
+  - Structure: **one subdirectory per plugin**, for example:
+    - `.apex/plugins/kbd/plugin.yml`
+    - `.apex/plugins/kbd/kbd_plugin.rb`
+    - `.apex/plugins/emoji/plugin.yml`
+
+- **Global (user) plugins**
+  - Directory (XDG-aware):
+    - If `$XDG_CONFIG_HOME` is set:
+      - `$XDG_CONFIG_HOME/apex/plugins/`
+    - Otherwise:
+      - `~/.config/apex/plugins/`
+  - Same structure: one subdirectory per plugin:
+    - `~/.config/apex/plugins/kbd/plugin.yml`
+    - `~/.config/apex/plugins/emoji/plugin.yml`
+
+**Plugin IDs must be unique.** If a project plugin and a global plugin share the same `id`, the **project plugin wins** and the global one is ignored.
+
+---
+
+## Processing phases
+
+Apex exposes several **phases** in its pipeline. Plugins can hook into one or more phases; for now, two are wired up:
+
+- **`pre_parse`**
+  - Runs on the **raw Markdown text** *before* it is parsed.
+  - Good for:
+    - Custom syntax (e.g. `{% kbd ... %}`)
+    - Textual rewrites
+    - Adding/removing markup before Apex sees it
+
+- **`post_render`**
+  - Runs on the **final HTML output** after Apex finishes rendering.
+  - Good for:
+    - Wrapping elements in spans/divs
+    - Adding CSS classes
+    - Simple HTML post-processing (e.g. turning `:emoji:` into `<span>`)
+
+Internally, plugins for each phase are run in a **deterministic order**:
+
+1. Sorted by **priority** (lower numbers first; default is `100`).
+2. Ties broken by **plugin `id`** (lexicographically).
+
+---
+
+## Plugin manifest: `plugin.yml`
+
+Each plugin is defined by a **manifest** file:
+
+- **File name**: `plugin.yml`
+- **Location**: inside the plugin’s directory, e.g.:
+
+  ```text
+  .apex/plugins/kbd/plugin.yml
+  ~/.config/apex/plugins/emoji/plugin.yml
+  ```
+
+At minimum, a plugin needs:
+
+```yaml
+---
+id: my-plugin
+# Optional, but strongly recommended metadata:
+# title: Human-friendly name (if omitted, tools may fall back to id)
+# author: Name or handle of the plugin author
+# description: Short, human-readable description of what the plugin does
+# homepage: URL for the plugin landing page or README
+# repo: Canonical Git repository URL used for installation/updates
+phase: pre_parse           # or post_render
+priority: 100              # optional, lower runs earlier
+timeout_ms: 0              # optional, 0 = no extra timeout logic (best-effort)
+---
+```
+
+From there, you choose **one of two plugin types**:
+
+- **External handler plugin**
+  - Runs an external command (Ruby, Python, shell, etc.).
+  - Declared with a `handler.command` field.
+- **Declarative regex plugin**
+  - No external code; in-process regex search/replace.
+  - Declared with `pattern` and `replacement` fields.
+
+You can’t mix both styles in a single plugin; if `handler.command` is present, the plugin is treated as external.
+
+### Metadata fields for directories and installers
+
+To support plugin directories, automatic installation, and future auto-update tools, Apex understands several **optional metadata fields** in `plugin.yml`:
+
+- **`title`**: Short, human-friendly name for the plugin (e.g. `Keyboard Shortcuts`).
+- **`author`**: Free-form author string (your name, handle, or organization).
+- **`description`**: One–two sentence description of what the plugin does. This is already used in examples and is what directory listings will usually display.
+- **`homepage`**: Informational URL where users can learn more about the plugin—often a README, documentation site, or the GitHub project page. This field is **not** used for cloning, but may be shown in `--list-plugins` output.
+- **`repo`**: **Canonical Git URL** for the plugin repository, used by Apex when installing plugins from the central directory (for example, `https://github.com/ApexMarkdown/apex-kbd-plugin.git`). The repository must contain the `plugin.yml` manifest (and any supporting files) at its root.
+
+Only `id`, `phase`, and either `handler.command` (for external plugins) or `pattern`/`replacement` (for declarative plugins) are required for execution—everything else is optional metadata used by tools.
+
+---
+
+## External handler plugins (scripts/commands)
+
+An external handler plugin defines a **command** to run, which receives JSON on stdin and writes the transformed text to stdout.
+
+### Manifest fields
+
+```yaml
+---
+id: kbd
+title: Keyboard Shortcuts
+author: Brett Terpstra
+description: Render {% kbd ... %} key combos to HTML
+homepage: https://github.com/ApexMarkdown/apex-kbd-plugin
+repo: https://github.com/ApexMarkdown/apex-kbd-plugin.git
+phase: pre_parse
+priority: 100
+timeout_ms: 0        # optional
+handler:
+  command: "ruby kbd_plugin.rb"
+---
+```
+
+- **`id`**: unique identifier (no spaces recommended).
+- **`title`/`author`/`description`/`homepage`/`repo`**: optional metadata used by listing/installation tools and plugin directories.
+- **`phase`**: `pre_parse` or `post_render`.
+- **`priority`**: integer; lower runs first.
+- **`timeout_ms`**: optional; host may use this as a soft cap.
+- **`handler.command`**:
+  - Executed via `sh -c` from the plugin’s directory (`APEX_PLUGIN_DIR`).
+  - Must be runnable in your environment (e.g. Ruby installed if you use `ruby`).
+
+### JSON protocol
+
+For text phases (`pre_parse`, `post_render`), Apex sends your command a JSON object on **stdin**:
+
+```json
+{
+  "version": 1,
+  "plugin_id": "kbd",
+  "phase": "pre_parse",
+  "text": "raw or rendered text here"
+}
+```
+
+Your plugin should:
+
+1. Read all of stdin.
+2. Parse the JSON.
+3. Transform the `text` field.
+4. Print the **new text only** to stdout (no extra JSON, headers, or logging).
+
+If your plugin fails, times out, or prints nothing, Apex will treat it as a no-op and continue gracefully.
+
+---
+
+## Declarative regex plugins (no scripting)
+
+For many cases, you don’t need a script at all. A **declarative regex plugin** uses `regex.h` inside Apex for fast in-process search/replace.
+
+### Manifest fields
+
+```yaml
+---
+id: emoji-span
+title: Emoji span wrapper
+author: Brett Terpstra
+description: Wrap :emoji: markers in a span for styling
+homepage: https://github.com/ApexMarkdown/apex-emoji-plugin
+repo: https://github.com/ApexMarkdown/apex-emoji-plugin.git
+phase: post_render
+pattern: "(:[a-zA-Z0-9_+-]+:)"
+replacement: "<span class=\"emoji\">$1</span>"
+flags: "i"          # optional: e.g. i, m, s
+priority: 200
+timeout_ms: 0
+---
+```
+
+- **`pattern`**: POSIX regular expression (compiled via `regcomp`).
+- **`replacement`**:
+  - Replacement string with capture groups like `$1`, `$2`, etc.
+  - Runs repeatedly across the text until no more matches.
+- **`flags`** (optional):
+  - Currently supports:
+    - `i` – case-insensitive
+    - `m` – multi-line
+    - `s` – dot matches newline (if supported by underlying regex flavor)
+
+This is ideal when:
+
+- You only need straightforward pattern substitution.
+- Performance matters and you want to avoid `fork/exec`.
+
+---
+
+## Support directory and environment variables
+
+Plugins sometimes need a place to store **cache/data files**. To keep plugin code directories clean, Apex exposes a **support directory** and two environment variables.
+
+### Support directory (`APEX_SUPPORT_DIR`)
+
+Base path:
+
+- If `$XDG_CONFIG_HOME` is set:
+  - `$XDG_CONFIG_HOME/apex/support/`
+- Otherwise:
+  - `~/.config/apex/support/`
+
+For each plugin, Apex creates:
+
+```text
+APEX_SUPPORT_DIR/<plugin-id>/
+```
+
+You can safely write caches, logs, or temporary files there.
+
+### Environment variables for external plugins
+
+When Apex runs an external handler plugin, it sets:
+
+- **`APEX_PLUGIN_DIR`**
+  - Filesystem path to the plugin’s directory (where `plugin.yml` lives).
+  - Useful for loading sidecar files, templates, etc.
+
+- **`APEX_SUPPORT_DIR`**
+  - Base support directory as described above.
+  - You’ll usually combine it with your plugin id, e.g. `$APEX_SUPPORT_DIR/kbd`.
+
+Both variables apply only during the external command’s execution and are restored afterward.
+
+---
+
+## Installing plugins from the directory
+
+Apex can install plugins directly from a central directory hosted in the `ApexMarkdown/apex-plugins` GitHub repository. The directory is published as a JSON file:
+
+- `https://github.com/ApexMarkdown/apex-plugins` (repository)
+- `https://raw.githubusercontent.com/ApexMarkdown/apex-plugins/refs/heads/main/apex-plugins.json` (JSON index)
+
+Each entry in `apex-plugins.json` looks like this:
+
+```json
+{
+  "plugins": [
+    {
+      "id": "kbd",
+      "title": "Keyboard Shortcuts",
+      "description": "Renders {% kbd %} tags as <kbd> elements.",
+      "author": "Brett Terpstra",
+      "homepage": "https://github.com/ApexMarkdown/apex-plugin-kbd",
+      "repo": "https://github.com/ApexMarkdown/apex-plugin-kbd"
+    }
+  ]
+}
+```
+
+- **`id`** must match the plugin `id` declared in that repo’s `plugin.yml`.
+- **`repo`** is the canonical Git URL that Apex will pass to `git clone`.
+- **`title`**, **`author`**, **`description`**, and **`homepage`** are used for human-readable listings.
+
+### Listing available plugins
+
+To see what plugins are available in the central directory, use:
+
+```bash
+apex --list-plugins
+```
+
+This command:
+
+- Fetches `apex-plugins.json` using `curl`.
+- Parses the `plugins` array.
+- Prints a concise listing to stdout, for example:
+
+```text
+kbd                  - Keyboard Shortcuts  (author: Brett Terpstra)
+    Renders {% kbd %} tags as <kbd> elements.
+    homepage: https://github.com/ApexMarkdown/apex-kbd-plugin
+emoji-span           - Emoji span wrapper  (author: Brett Terpstra)
+    Wrap :emoji: markers in a span for styling.
+    homepage: https://github.com/ApexMarkdown/apex-emoji-plugin
+```
+
+### Installing a plugin
+
+To install a plugin by `id` from the directory, run:
+
+```bash
+apex --install-plugin kbd
+```
+
+This will:
+
+1. Fetch `apex-plugins.json` from the central directory.
+2. Find the entry whose `id` matches `kbd`.
+3. Read the `repo` field and run:
+
+   ```bash
+   git clone "<repo>" "<XDG_CONFIG_HOME or HOME>/.config/apex/plugins/kbd"
+   ```
+
+4. Create (if necessary) the user plugin directory:
+   - `$XDG_CONFIG_HOME/apex/plugins` if `$XDG_CONFIG_HOME` is set, or
+   - `~/.config/apex/plugins` otherwise.
+5. Clone the repository into a subdirectory named after the plugin id (e.g. `kbd`).
+
+If the target directory already exists, Apex will refuse to overwrite it and print an error. You can remove or rename the existing directory and rerun `--install-plugin` to reinstall.
+
+> **Note:** Installing a plugin runs `git` and executes `curl` to fetch the directory. Only install plugins from sources you trust.
+
+Once installed, the plugin is just like any other user-global plugin:
+
+- It will be discovered from `$XDG_CONFIG_HOME/apex/plugins` or `~/.config/apex/plugins`.
+- You still need to enable plugins via `--plugins` or metadata (`plugins: true`).
+
+If you are authoring a plugin for inclusion in the directory:
+
+- Make sure your `plugin.yml` has at least `id`, `phase`, and either `handler.command` or `pattern`/`replacement`.
+- Add `title`, `author`, `description`, `homepage`, and `repo` to `plugin.yml` so directory tools and installers have complete metadata.
+- Ensure the `plugin.yml` and any scripts live at the **root** of the Git repository referenced by `repo`.
+
+To request that your plugin be added to the central directory:
+
+1. **Fork** the `ApexMarkdown/plugins` repository on GitHub to your own account or organization.
+2. **Clone** your fork locally and create a new branch for your plugin entry (for example, `add-kbd-plugin`).
+3. Open the `apex-plugins.json` file in the root of your fork and add a new object to the `plugins` array with the fields:
+   - `id` (matching the `id` in your plugin’s `plugin.yml`),
+   - `title`,
+   - `description`,
+   - `author`,
+   - `homepage`,
+   - `repo` (canonical Git URL for the plugin repo).
+4. Commit your changes and **push** the branch to your fork on GitHub.
+5. From your fork, open a **pull request** against the `main` branch of `ApexMarkdown/plugins`, briefly describing your plugin and confirming that the `id` and `repo` match your published plugin repository.
+6. Once the pull request is reviewed and merged, your plugin will show up in `apex --list-plugins` and be installable via `apex --install-plugin <id>`.
+
+---
+
+## Example: `kbd` liquid tag plugin
+
+This example shows how to support a liquid-style `{% kbd ... %}` syntax, turning key combos into `<kbd>` markup.
+
+### Directory layout
+
+Project-local example:
+
+```text
+.apex/
+  plugins/
+    kbd/
+      plugin.yml
+      kbd_plugin.rb
+```
+
+Global example:
+
+```text
+~/.config/apex/plugins/
+  kbd/
+    plugin.yml
+    kbd_plugin.rb
+```
+
+### `plugin.yml`
+
+```yaml
+---
+id: kbd
+title: Keyboard Shortcuts
+author: Brett Terpstra
+description: Render {% kbd ... %} key combos to HTML <kbd> elements
+homepage: https://github.com/ApexMarkdown/apex-kbd-plugin
+repo: https://github.com/ApexMarkdown/apex-kbd-plugin.git
+phase: pre_parse
+priority: 100
+timeout_ms: 0
+handler:
+  command: "ruby kbd_plugin.rb"
+---
+```
+
+### `kbd_plugin.rb` (simplified shape)
+
+The full script lives in the `examples` directory of the Apex repo as a reference. Conceptually, it:
+
+- Reads JSON from stdin.
+- Extracts `text`.
+- Replaces each `{% kbd ... %}` occurrence with properly formatted `<kbd>` HTML.
+- Prints the full transformed text to stdout.
+
+A very abridged sketch:
+
+```ruby
+#!/usr/bin/env ruby
+require "json"
+
+payload = JSON.parse($stdin.read)
+text = payload["text"] || ""
+
+# ... helper methods for normalizing modifier names, etc. ...
+
+def render_kbd(markup)
+  # convert markup like "^~@r" to HTML
+  # returning something like:
+  #   <kbd>⌃</kbd>+<kbd>⌥</kbd>+<kbd>⌘</kbd>+<kbd>R</kbd>
+end
+
+result = text.gsub(/\{%\s*kbd\s+([^%]+)%\}/) do
+  render_kbd(Regexp.last_match(1))
+end
+
+print result
+```
+
+You can customize this script as you like; the only requirement is that it obey the stdin JSON / stdout contract.
+
+---
+
+## Example: `:emoji:` span plugin (declarative)
+
+This plugin turns `:emoji:` tokens in the final HTML into `<span class="emoji">:emoji:</span>`.
+
+### Directory layout
+
+```text
+~/.config/apex/plugins/
+  emoji/
+    plugin.yml
+```
+
+### `plugin.yml`
+
+```yaml
+---
+id: emoji-span
+title: Emoji span wrapper
+author: Brett Terpstra
+description: Wrap :emoji: markers in a span for styling
+homepage: https://github.com/ApexMarkdown/apex-emoji-plugin
+repo: https://github.com/ApexMarkdown/apex-emoji-plugin.git
+phase: post_render
+pattern: "(:[a-zA-Z0-9_+-]+:)"
+replacement: "<span class=\"emoji\">$1</span>"
+flags: "i"
+priority: 200
+timeout_ms: 0
+---
+```
+
+Because this is a declarative plugin, **no external command is run**. Apex compiles the regex and runs the replacements internally.
+
+---
+
+## Putting it all together
+
+A typical workflow:
+
+1. **Create a plugin directory**
+   - Project-local: `.apex/plugins/my-plugin/`
+   - Or global: `~/.config/apex/plugins/my-plugin/`
+
+2. **Add `plugin.yml`**
+   - Choose `phase` (`pre_parse` or `post_render`).
+   - Choose plugin type:
+     - External: add `handler.command`.
+     - Declarative: add `pattern`, `replacement`, and optional `flags`.
+   - Optionally, add metadata fields (`title`, `author`, `description`, `homepage`, `repo`) so your plugin shows up nicely in directories and can be auto-installed.
+
+3. **Add code (if external)**
+   - Put your script alongside `plugin.yml`.
+   - Implement the JSON stdin → text stdout contract.
+
+4. **Enable plugins**
+   - Either:
+     - Add `plugins: true` (or `enable-plugins: true`) to your document metadata, **or**
+     - Run with `--plugins` on the command line.
+
+5. **Test**
+   - Run Apex on a sample document that exercises your plugin syntax.
+   - If something goes wrong, log to a file under `$APEX_SUPPORT_DIR/<id>/` rather than printing debugging output to stdout.
+
+Once you’re comfortable, you can share the `plugin.yml` plus any scripts with others; they just need to drop the directory into their `.apex/plugins/` or `~/.config/apex/plugins/` and enable plugins as needed.

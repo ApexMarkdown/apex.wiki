@@ -11,7 +11,7 @@ brew install ttscoff/thelab/apex
 
 ## Pre-built Binaries
 
-Download pre-built binaries from the [latest release](https://github.com/ttscoff/apex/releases/latest). Binaries are available for:
+Download pre-built binaries from the [latest release](https://github.com/ApexMarkdown/apex/releases/latest). Binaries are available for:
 - macOS (Universal binary for arm64 and x86_64)
 - Linux (x86_64 and arm64)
 
@@ -31,7 +31,7 @@ Apex can also be built from source. This guide covers building on macOS, Linux, 
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/ttscoff/apex.git
+git clone https://github.com/ApexMarkdown/apex.git
 cd apex
 git submodule update --init --recursive
 ```

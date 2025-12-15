@@ -220,7 +220,7 @@ The following limitations have been resolved:
 
 If you'd like to help implement any of these features, please:
 
-1. Check the [GitHub repository](https://github.com/ttscoff/apex) for open issues
+1. Check the [GitHub repository](https://github.com/ApexMarkdown/apex) for open issues
 2. Review the codebase structure in `src/extensions/`
 3. Follow existing code patterns
 4. Add tests for new features

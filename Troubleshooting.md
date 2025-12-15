@@ -165,6 +165,8 @@ Common issues and solutions when using Apex.
 - Check input size: Large documents take longer
 - Profile: Use profiling tools to identify bottlenecks
 
+You can also enable Apex's built-in profiling output with environment variables: setting `APEX_PROFILE=1` (or `yes`/`true`) will print per-phase timings from the core converter (e.g. metadata, citations, autolinks) to stderr, while `APEX_PROFILE_PLUGINS=1` enables detailed timing for plugin execution, including a total time for each plugin phase (`pre_parse` and `post_render`) and individual timings for every discovered plugin; this is especially useful for tracking down slow external handlers or regex plugins—run commands like `APEX_PROFILE_PLUGINS=1 apex --plugins input.md > /dev/null` to capture just the timing lines.
+
 ### High Memory Usage
 
 **Problem:** Application uses too much memory
@@ -188,4 +190,3 @@ If you encounter issues not covered here:
 - [Installation](Installation) - Build and installation issues
 - [Usage](Usage) - Usage examples
 - [C API](C-API) - API-specific troubleshooting
-

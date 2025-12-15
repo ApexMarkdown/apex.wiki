@@ -12,5 +12,6 @@
 - **[C API](C-API)** - Programmatic API documentation
 - **[Xcode Integration](Xcode-Integration)** - Using Apex in Xcode projects
 - **[Examples](Examples)** - Practical usage examples
+- **[Plugins](Plugins)** - Plugin system, examples, and recipes
 - **[Troubleshooting](Troubleshooting)** - Common issues and solutions
 - **[Credits](Credits)** - Acknowledgments and links to related projects

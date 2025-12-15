@@ -19,6 +19,7 @@ Welcome to the Apex documentation wiki! Apex is a unified Markdown processor tha
 - **[Examples](Examples)** - Practical usage examples
 - **[Troubleshooting](Troubleshooting)** - Common issues and solutions
 - **[Credits](Credits)** - Acknowledgments and links to related projects
+- **[Plugins](Plugins)** - Plugin system, examples, and recipes
 
 ## What is Apex?
 
@@ -56,4 +57,3 @@ apex document.md --standalone --title "My Document"
 ```
 
 For more information, see the [Getting Started](Getting-Started) guide.
-

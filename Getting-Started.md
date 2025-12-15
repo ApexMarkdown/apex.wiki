@@ -7,7 +7,7 @@ This guide will help you get up and running with Apex quickly.
 First, you'll need to build Apex from source. See the [Installation](Installation) guide for detailed instructions.
 
 ```bash
-git clone https://github.com/ttscoff/apex.git
+git clone https://github.com/ApexMarkdown/apex.git
 cd apex
 mkdir build && cd build
 cmake ..
