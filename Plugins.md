@@ -13,7 +13,7 @@ This page covers:
 - **Plugin bundles (`bundle` key)**
 - **Support directory and environment variables**
 - **Plugin metadata for directories and installers**
-- **Installing plugins from the directory**
+- **Installing plugins from the directory or a Git URL**
 - **Examples: `kbd` liquid tag and `:emoji:` spans**
 
 ---
@@ -476,9 +476,16 @@ This command:
 - Prints a concise listing to stdout, for example:
 
 ```text
+## Installed Plugins
+
 kbd                  - Keyboard Shortcuts  (author: Brett Terpstra)
     Renders {% kbd %} tags as <kbd> elements.
     homepage: https://github.com/ApexMarkdown/apex-kbd-plugin
+
+---
+
+## Available Plugins
+
 emoji-span           - Emoji span wrapper  (author: Brett Terpstra)
     Wrap :emoji: markers in a span for styling.
     homepage: https://github.com/ApexMarkdown/apex-emoji-plugin
@@ -486,30 +493,76 @@ emoji-span           - Emoji span wrapper  (author: Brett Terpstra)
 
 ### Installing a plugin
 
-To install a plugin by `id` from the directory, run:
+The `--install-plugin` command accepts three types of arguments:
 
-```bash
-apex --install-plugin kbd
-```
-
-This will:
-
-1. Fetch `apex-plugins.json` from the central directory.
-2. Find the entry whose `id` matches `kbd`.
-3. Read the `repo` field and run:
+1. **Plugin ID from the directory** (recommended for curated plugins):
 
    ```bash
-   git clone "<repo>" "<XDG_CONFIG_HOME or HOME>/.config/apex/plugins/kbd"
+   apex --install-plugin kbd
    ```
 
-4. Create (if necessary) the user plugin directory:
+   This will:
+
+   1. Fetch `apex-plugins.json` from the central directory.
+   2. Find the entry whose `id` matches `kbd`.
+   3. Read the `repo` field and clone the repository.
+   4. Install into `$XDG_CONFIG_HOME/apex/plugins/kbd` or `~/.config/apex/plugins/kbd`.
+
+2. **Full Git URL** (for plugins not in the directory):
+
+   ```bash
+   apex --install-plugin https://github.com/ttscoff/apex-plugin-kbd.git
+   ```
+
+   Also works with SSH URLs:
+
+   ```bash
+   apex --install-plugin git@github.com:ttscoff/apex-plugin-kbd.git
+   ```
+
+3. **GitHub shorthand** (`user/repo` format):
+
+   ```bash
+   apex --install-plugin ttscoff/apex-plugin-kbd
+   ```
+
+   This is automatically expanded to `https://github.com/ttscoff/apex-plugin-kbd.git`.
+
+#### Security confirmation for direct installs
+
+When installing from a **direct Git URL or GitHub shorthand** (i.e., anything outside the curated directory), Apex will prompt:
+
+```text
+Apex plugins execute unverified code. Only install plugins from trusted sources.
+Continue? (y/n)
+```
+
+- Answer `y` or `Y` to proceed with the installation.
+- Any other response (including `n`, `N`, or just pressing Enter) aborts the install.
+
+**Directory ID installs** (like `--install-plugin kbd` from the curated list) do **not** show this prompt, as those plugins have been reviewed and included in the central directory.
+
+#### Installation process
+
+For all installation methods, Apex will:
+
+1. Create (if necessary) the user plugin directory:
    - `$XDG_CONFIG_HOME/apex/plugins` if `$XDG_CONFIG_HOME` is set, or
    - `~/.config/apex/plugins` otherwise.
-5. Clone the repository into a subdirectory named after the plugin id (e.g. `kbd`).
 
-If the target directory already exists, Apex will refuse to overwrite it and print an error. You can remove or rename the existing directory and rerun `--install-plugin` to reinstall.
+2. For **direct URL/shorthand installs**:
+   - Clone the repository into a temporary directory.
+   - Read `plugin.yml` (or `plugin.yaml`) from the cloned repo to determine the plugin `id`.
+   - Move the cloned directory to the final location: `~/.config/apex/plugins/<id>/`.
 
-> **Note:** Installing a plugin runs `git` and executes `curl` to fetch the directory. Only install plugins from sources you trust.
+3. For **directory ID installs**:
+   - Clone directly into the final location: `~/.config/apex/plugins/<id>/`.
+
+4. If the target directory already exists, Apex will refuse to overwrite it and print an error. You can remove or rename the existing directory and rerun `--install-plugin` to reinstall.
+
+5. After successful cloning, look for a `post_install` hook in `plugin.yml` and run it if present.
+
+> **Security note:** Apex plugins execute unverified code. Only install plugins from trusted sources. When installing from a direct Git URL or GitHub repo name, you will be prompted to confirm before the plugin is cloned.
 
 Once installed, the plugin is just like any other user-global plugin:
 
@@ -522,9 +575,12 @@ If you are authoring a plugin for inclusion in the directory:
 - Add `title`, `author`, `description`, `homepage`, and `repo` to `plugin.yml` so directory tools and installers have complete metadata.
 - Ensure the `plugin.yml` and any scripts live at the **root** of the Git repository referenced by `repo`.
 
+
+## Share Your Plugin
+
 To request that your plugin be added to the central directory:
 
-1. **Fork** the `ApexMarkdown/plugins` repository on GitHub to your own account or organization.
+1. **Fork** the `ApexMarkdown/apex-plugins` repository on GitHub to your own account or organization.
 2. **Clone** your fork locally and create a new branch for your plugin entry (for example, `add-kbd-plugin`).
 3. Open the `apex-plugins.json` file in the root of your fork and add a new object to the `plugins` array with the fields:
    - `id` (matching the `id` in your plugin’s `plugin.yml`),
@@ -534,7 +590,7 @@ To request that your plugin be added to the central directory:
    - `homepage`,
    - `repo` (canonical Git URL for the plugin repo).
 4. Commit your changes and **push** the branch to your fork on GitHub.
-5. From your fork, open a **pull request** against the `main` branch of `ApexMarkdown/plugins`, briefly describing your plugin and confirming that the `id` and `repo` match your published plugin repository.
+5. From your fork, open a **pull request** against the `main` branch of `ApexMarkdown/apex-plugins`, briefly describing your plugin and confirming that the `id` and `repo` match your published plugin repository.
 6. Once the pull request is reviewed and merged, your plugin will show up in `apex --list-plugins` and be installable via `apex --install-plugin <id>`.
 
 ---
