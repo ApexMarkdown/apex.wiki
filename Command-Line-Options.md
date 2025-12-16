@@ -417,7 +417,6 @@ apex document.md --base-dir /path/to/project --includes
 <img src="data:image/png;base64,..." alt="Image">
 ```
 
-
 ### `--[no-]transforms`
 
 Control metadata variable transforms. Enables `[%key:transform]` syntax for transforming metadata values.
@@ -509,10 +508,19 @@ apex document2.md --meta-file lang-fr.yml
 apex document.md --meta-file lang-de.mmd
 ```
 
+**Global configuration file:**
+
+If you do not provide `--meta-file`, Apex will automatically look for a global configuration file named `config.yml` and load it as if it had been passed via `--meta-file` when it exists:
+
+- If `$XDG_CONFIG_HOME` is set: `$XDG_CONFIG_HOME/apex/config.yml`
+- Otherwise: `~/.config/apex/config.yml`
+
+This makes it easy to define defaults (mode, language, feature flags, etc.) that apply to all documents unless overridden by document metadata or command-line options. See [Configuration](Configuration) for example `config.yml` files and a complete list of available keys.
+
 **Benefits:**
-- **Consistency**: Ensure all documents use the same language settings
-- **Reusability**: Define language and quotes language once, use across many documents
-- **Maintainability**: Update language settings in one place
+- **Consistency**: Ensure all documents use the same language and feature defaults
+- **Reusability**: Define configuration once and reuse across many documents
+- **Maintainability**: Update defaults in one place
 - **Flexibility**: Override with document-specific metadata or command-line flags when needed
 
 **Note:** The `language` metadata sets the HTML `lang` attribute in standalone documents, and if `Quotes Language` is not specified, it will automatically use the `language` value for quote styling.
@@ -550,9 +558,11 @@ Most command-line options can be controlled via document metadata, allowing diff
 - `smart`, `math`, `ids`, `header-anchors`, `embed-images`
 - `link-citations`, `show-tooltips`, `suppress-bibliography`, `suppress-index`
 - `group-index-by-letter`, `obfuscate-emails`, `pretty`, `standalone`, `hardbreaks`
+- `plugins` (see [Plugins](Plugins) for details on per-document plugin control)
 
 **Supported string options:**
 - `bibliography`, `csl`, `title`, `style` (or `css`), `id-format`, `base-dir`, `mode`
+- `language`, `quoteslanguage` (or `Quotes Language`), for locale and quote-style control
 
 **Example YAML front matter:**
 ```yaml
@@ -563,6 +573,8 @@ bibliography: references.bib
 title: My Research Paper
 pretty: true
 standalone: true
+language: en
+quoteslanguage: english
 ---
 ```
 
@@ -575,7 +587,7 @@ title: My Research Paper
 ```
 
 **Batch Processing:**
-When processing multiple files with `apex *.md`, each file can use its own configuration via metadata. You can also use `--meta-file` to specify a shared configuration file that applies to all processed files.
+When processing multiple files with `apex *.md`, each file can use its own configuration via metadata. You can also use `--meta-file` or a global `config.yml` to specify shared configuration that applies to all processed files.
 
 ```bash
 # Process all markdown files, each with its own configuration
@@ -873,7 +885,7 @@ Link to [[Main Page#Section]] for a specific section.
 **Output with wikilinks disabled:**
 ```html
 <p>Check out [[Main Page]] for details.</p>
-<p>Or see [[Main Page|the main page]] with custom text.</p>
+<p>Or see [[Main Page|the main page]] for custom text.</p>
 <p>Link to [[Main Page#Section]] for a specific section.</p>
 ```
 
@@ -1062,3 +1074,54 @@ apex paper.md --bibliography refs1.bib --bibliography refs2.bib
 - [Header IDs](Header-IDs) - Header ID generation options
 - [Usage](Usage) - Basic usage examples
 
+## Plugin Options
+
+### `--[no-]plugins`
+
+Enable or disable plugin processing.
+
+- **Default**: Plugins are disabled unless you explicitly enable them.
+- **Enable**: `--plugins`
+- **Disable**: `--no-plugins`
+
+Plugins can also be enabled per document using metadata (e.g. `plugins: true`). See [Plugins](Plugins) for details.
+
+```bash
+apex --plugins document.md
+```
+
+### `--list-plugins`
+
+List installed plugins and available plugins from the central directory.
+
+- Prints a `## Installed Plugins` section for plugins found in your user plugin directory.
+- Prints a `---` separator and a `## Available Plugins` section with plugins from the remote JSON directory that are **not** already installed.
+
+```bash
+apex --list-plugins
+```
+
+### `--install-plugin ID`
+
+Install a plugin from the central directory by its `id`.
+
+- Fetches `apex-plugins.json` from the `ApexMarkdown/apex-plugins` repository.
+- Locates the plugin entry with matching `id`.
+- Clones the plugin repository into your user plugin directory (e.g. `~/.config/apex/plugins/ID`).
+- If the plugin’s `plugin.yml` defines a `post_install` command, Apex runs it from the plugin directory after cloning.
+
+```bash
+apex --install-plugin kbd
+```
+
+### `--uninstall-plugin ID`
+
+Uninstall a locally installed plugin by its `id`.
+
+- Verifies that the plugin directory exists under the user plugin path.
+- Prompts for confirmation before deleting the plugin directory.
+- Removes only the plugin’s directory; support data under `.../apex/support` is left intact.
+
+```bash
+apex --uninstall-plugin kbd
+```

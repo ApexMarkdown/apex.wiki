@@ -10,6 +10,7 @@ This page covers:
 - **Plugin manifest format (`plugin.yml`)**
 - **External handler plugins (scripts/commands)**
 - **Declarative regex plugins (pure YAML)**
+- **Plugin bundles (`bundle` key)**
 - **Support directory and environment variables**
 - **Plugin metadata for directories and installers**
 - **Installing plugins from the directory**
@@ -148,8 +149,148 @@ To support plugin directories, automatic installation, and future auto-update to
 - **`description`**: One–two sentence description of what the plugin does. This is already used in examples and is what directory listings will usually display.
 - **`homepage`**: Informational URL where users can learn more about the plugin—often a README, documentation site, or the GitHub project page. This field is **not** used for cloning, but may be shown in `--list-plugins` output.
 - **`repo`**: **Canonical Git URL** for the plugin repository, used by Apex when installing plugins from the central directory (for example, `https://github.com/ApexMarkdown/apex-kbd-plugin.git`). The repository must contain the `plugin.yml` manifest (and any supporting files) at its root.
+- **`post_install`**: Optional command that Apex will run after cloning the plugin during `--install-plugin`. See “Post-install hooks” below.
 
 Only `id`, `phase`, and either `handler.command` (for external plugins) or `pattern`/`replacement` (for declarative plugins) are required for execution—everything else is optional metadata used by tools.
+
+### Post-install hooks (`post_install`)
+
+External plugins can define an optional `post_install` command in `plugin.yml` that Apex will run immediately after cloning the plugin during `--install-plugin`:
+
+```yaml
+---
+id: kbd
+# ... other fields ...
+post_install: ./post_install.sh
+---
+```
+
+When you run:
+
+```bash
+apex --install-plugin kbd
+```
+
+Apex will:
+
+1. Clone the plugin repository into your user plugin directory (e.g. `~/.config/apex/plugins/kbd`).
+2. Look for `plugin.yml` (or `plugin.yaml`) in the root of that directory.
+3. If it finds a `post_install` key, run the value as a shell command from the plugin directory (equivalent to `cd <plugin_dir> && <post_install>`).
+
+This hook is useful for:
+
+- Creating initial configuration files or support data under `APEX_SUPPORT_DIR`.
+- Printing a welcome or usage message via `echo`.
+- Running an interactive setup script that asks the user questions and writes config.
+
+If the `post_install` command exits with a non-zero status, Apex prints a warning but considers the plugin installed successfully (the clone is not rolled back).
+
+---
+
+## Plugin bundles (`bundle` key)
+
+Sometimes it is convenient for a single repository to provide **multiple related plugins** as a bundle—for example, a “documentation” bundle that contains:
+
+- `kbd` – expands `{% kbd @3 %}` keyboard shortcuts
+- `prefpane` – expands `{% prefspane Advanced, Processor %}`
+- `menubar` – expands `{% menubar File, Open %}`
+
+Instead of creating a separate repo (and `plugin.yml`) for each, Apex supports a **bundle** syntax in `plugin.yml` when built with full YAML (libyaml) support.
+
+### Bundle structure
+
+A **bundle manifest** has:
+
+- Top-level metadata that applies to the bundle as a whole.
+- A `bundle:` key whose value is a YAML sequence (array) of per-plugin configs.
+
+Example:
+
+```yaml
+---
+id: documentation
+title: Documentation helpers
+author: Brett Terpstra
+description: A bundle of documentation-related helpers (kbd, menubar, prefpane).
+homepage: https://github.com/ApexMarkdown/apex-plugin-documentation
+repo: https://github.com/ApexMarkdown/apex-plugin-documentation.git
+
+# Each entry in bundle defines a child plugin
+bundle:
+  - id: kbd
+    title: Keyboard Shortcuts
+    description: Render {% kbd ... %} key combos to HTML <kbd> elements
+    phase: pre_parse
+    priority: 100
+    handler:
+      command: "ruby kbd_plugin.rb"
+
+  - id: menubar
+    title: Menubar Paths
+    description: Render {% menubar File, Open %} to a styled menu path
+    phase: pre_parse
+    handler:
+      command: "ruby menubar_plugin.rb"
+
+  - id: prefspane
+    title: Preferences Pane
+    description: Render {% prefspane Advanced, Processor %} to a styled preference path
+    phase: pre_parse
+    handler:
+      command: "ruby prefspane_plugin.rb"
+---
+```
+
+Apex will treat this as **three distinct plugins**:
+
+- `kbd`
+- `menubar`
+- `prefspane`
+
+all sourced from the same repository and manifest.
+
+### Inheritance and overrides
+
+When loading a bundle, Apex:
+
+1. Parses the top-level mapping (the “bundle header”), and the `bundle:` sequence, using full YAML.
+2. For each entry in `bundle`:
+   - Starts with the **top-level metadata**.
+   - Applies the child entry’s fields as **overrides**.
+
+Concretely:
+
+- Top-level `author`, `homepage`, and `repo` are used as defaults for every child plugin.
+- Each child **must** define its own:
+  - `id`
+  - `phase`
+  - and either:
+    - `handler.command` (external plugin), or
+    - `pattern` + `replacement` (declarative plugin)
+- A child **may** also define its own:
+  - `title`
+  - `description`
+  - `priority`
+  - `timeout_ms`
+  - `flags`
+- If a child defines `author`, `homepage`, or `repo`, those values **override** the bundle-level defaults for that child only.
+
+After merging, each child is turned into a normal internal plugin record, just like if it had its own standalone `plugin.yml`.
+
+### Behavior and limitations
+
+- **Discovery**:
+  - Bundle manifests live in the same places as normal plugins:
+    - Project-local: `.apex/plugins/documentation/plugin.yml`
+    - Global: `~/.config/apex/plugins/documentation/plugin.yml`
+- **Phases and IDs**:
+  - Each child plugin’s `id` and `phase` are used when registering and running plugins.
+  - All normal rules apply:
+    - IDs must be unique across all loaded plugins.
+    - Phase must be `pre_parse` or `post_render` (for now).
+- **libyaml requirement**:
+  - The `bundle` syntax relies on full YAML parsing via `libyaml`.
+  - If Apex is built **without** libyaml support, `bundle:` is not recognized as a special structure; in that case, you should fall back to separate manifests for each plugin if you need cross-platform behavior on builds that omit libyaml.
 
 ---
 
@@ -250,7 +391,7 @@ This is ideal when:
 
 ## Support directory and environment variables
 
-Plugins sometimes need a place to store **cache/data files**. To keep plugin code directories clean, Apex exposes a **support directory** and two environment variables.
+Plugins sometimes need a place to store **cache/data files** or know which file is being processed. To keep plugin code directories clean and give plugins enough context, Apex exposes a **support directory** and several environment variables.
 
 ### Support directory (`APEX_SUPPORT_DIR`)
 
@@ -281,7 +422,14 @@ When Apex runs an external handler plugin, it sets:
   - Base support directory as described above.
   - You’ll usually combine it with your plugin id, e.g. `$APEX_SUPPORT_DIR/kbd`.
 
-Both variables apply only during the external command’s execution and are restored afterward.
+- **`APEX_FILE_PATH`**
+  - When Apex is invoked on a file (for example `apex path/to/file.md`), this is the **original path** that was passed on the command line. Plugins can use this to make decisions based on path, directory, or extension.
+  - When Apex reads from stdin (for example `cat file.md | apex`), `APEX_FILE_PATH` is set to:
+    - The current `base_directory` (if one was set via `--base-dir` or metadata), or
+    - An empty string (`""`) if no base directory is known.
+  - An empty `APEX_FILE_PATH` is a clear signal that there is no concrete source file path.
+
+All of these variables apply only during the external command’s execution and are restored afterward.
 
 ---
 
@@ -520,6 +668,7 @@ A typical workflow:
      - External: add `handler.command`.
      - Declarative: add `pattern`, `replacement`, and optional `flags`.
    - Optionally, add metadata fields (`title`, `author`, `description`, `homepage`, `repo`) so your plugin shows up nicely in directories and can be auto-installed.
+   - For bundles, use `bundle:` to define multiple related child plugins in one manifest.
 
 3. **Add code (if external)**
    - Put your script alongside `plugin.yml`.

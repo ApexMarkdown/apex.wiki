@@ -197,6 +197,16 @@ apex document.md --no-smart
 apex document.md --no-math
 ```
 
+## Configuration
+
+Apex settings can be controlled from three places:
+
+- Per-document metadata (YAML/MultiMarkdown/Pandoc front matter in the document itself)
+- External metadata files passed with `--meta-file`
+- A global configuration file at `$XDG_CONFIG_HOME/apex/config.yml` (or `~/.config/apex/config.yml` when `XDG_CONFIG_HOME` is not set)
+
+If you do not pass `--meta-file`, Apex will automatically load `config.yml` from the XDG or `~/.config` path when it exists, as if you had passed it via `--meta-file`. See [Configuration](Configuration) for a complete list of available keys, example config files, and details on precedence between config files, document metadata, and command-line flags.
+
 ## Examples
 
 ### Blog Post
@@ -208,7 +218,7 @@ apex post.md --standalone --title "My Blog Post" --style blog.css > post.html
 ### Documentation
 
 ```bash
-apex README.md --pretty --standalone --title "Documentation" > docs.html
+apex document.md --pretty --standalone --title "Documentation" > docs.html
 ```
 
 ### GitHub-Compatible
@@ -222,4 +232,3 @@ apex --mode gfm document.md > output.html
 For using Apex in your own applications, see the [C API](C-API) documentation.
 
 For Xcode integration, see [Xcode Integration](Xcode-Integration).
-
