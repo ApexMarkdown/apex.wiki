@@ -62,6 +62,26 @@ Link to a CSS file in the document head. Requires `--standalone`.
 apex document.md --standalone --style styles.css
 ```
 
+### `--embed-css`
+
+Embed the CSS file contents into a `<style>` tag in the document head instead of using a `<link rel="stylesheet">` tag. Intended to be used together with `--css`.
+
+```bash
+apex document.md --standalone --css styles.css --embed-css
+```
+
+### `--script VALUE`
+
+Inject `<script>` tags either before `</body>` in standalone mode or at the end of the HTML fragment in snippet mode.
+
+- **VALUE**: A path, URL, or one of the following shorthands: `mermaid`, `mathjax`, `katex`, `highlightjs`, `highlight.js`, `prism`, `prismjs`, `htmx`, `alpine`, `alpinejs`.
+- **Multiple values**: Use the flag multiple times or provide a comma-separated list.
+
+```bash
+apex document.md --standalone --script mermaid,mathjax
+apex document.md --script /assets/app.js --script https://cdn.example.com/widget.js
+```
+
 ### `--title TITLE`
 
 Set the document title. Requires `--standalone`. Default is "Document".

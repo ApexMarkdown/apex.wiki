@@ -323,7 +323,19 @@ Empty cells merge with the previous cell.
 | ^^  | E   |
 ```
 
-The `^^` marker creates a row span.
+The `^^` marker creates a row span on the cell above. Consecutive `^^` markers stack to create larger row spans.
+
+**Table footers (tfoot):**
+```markdown
+| h1  |  h2   | h3  |
+| --- | :---: | --- |
+| d1  |  d2   | d3  |
+| d1  |  d2   | d3  |
+| === |  ===  | === |
+| d-4 |  d-5  | d-6 |
+```
+
+A row where every cell contains only `===` (three or more equals, with optional extra `=` and whitespace) is treated as a **footer divider**. That row is removed from the output and all following rows are rendered inside `<tfoot>`.
 
 **Table captions:**
 ```markdown
@@ -333,6 +345,28 @@ The `^^` marker creates a row span.
 | --- | --- |
 | C   | D   |
 ```
+
+Captions can appear **before or after** a table. They must be contiguous with the table (no other content between them), but a blank line is allowed:
+
+```markdown
+| A   | B   |
+| --- | --- |
+| C   | D   |
+
+[Caption after table]
+```
+
+In addition, Apex supports **Pandoc-style captions**:
+
+```markdown
+| A   | B   |
+| --- | --- |
+| C   | D   |
+
+Table: Caption after table
+```
+
+Pandoc-style `Table: Caption` lines are normalized to `[Caption]` before parsing, so they work with the same caption rendering as MultiMarkdown captions.
 
 ## Footnotes
 
