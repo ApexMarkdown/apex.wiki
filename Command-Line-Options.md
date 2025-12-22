@@ -20,6 +20,21 @@ Display version information and exit.
 apex --version
 ```
 
+### `--combine`
+
+Concatenate one or more Markdown files into a single Markdown stream, expanding all supported include syntaxes (Marked `<<[file]`, MultiMarkdown `{{file}}`, iA Writer `/file`, CSV/TSV includes, etc.).
+
+- File arguments are processed **in the order given**.
+- Includes inside those files are expanded exactly as in normal processing.
+- Output is **raw Markdown**, suitable for piping back into Apex for full rendering (indices, TOCs, citations, etc.).
+
+When a `SUMMARY.md` file is provided, Apex treats it as a **GitBook-style index**:
+
+- Parses Markdown links in `SUMMARY.md` (e.g. `[Intro](intro.md)`).
+- Resolves linked files relative to the `SUMMARY.md` location.
+- Combines the linked files in link order.
+- Ignores external links containing `://` for combination purposes.
+
 ### `-m, --mode MODE`
 
 Set processor mode. See [Modes](Modes) for details.
@@ -98,6 +113,48 @@ Pretty-print HTML with indentation and whitespace.
 apex document.md --pretty
 ```
 
+## Plugin Management
+
+### `--plugins`, `--no-plugins`
+
+Enable or disable external/plugin processing. Plugins are **disabled by default**; enable them per run or via metadata (`plugins: true` / `enable-plugins: true`).
+
+```bash
+apex document.md --plugins
+apex document.md --no-plugins
+```
+
+### `--list-plugins`
+
+List installed plugins and available plugins from the remote directory. Shows IDs, titles, authors, and descriptions when available.
+
+```bash
+apex --list-plugins
+```
+
+### `--install-plugin ID-or-URL`
+
+Install a plugin either:
+
+- By **ID** from the central plugin directory (e.g. `kbd`), or
+- Directly from a **Git URL** or **GitHub shorthand** (`user/repo`).
+
+When installing from a URL, Apex prints a security warning before cloning, since plugins execute unverified code.
+
+```bash
+apex --install-plugin kbd
+apex --install-plugin https://github.com/user/apex-plugin-example.git
+apex --install-plugin user/apex-plugin-example
+```
+
+### `--uninstall-plugin ID`
+
+Uninstall a locally installed plugin by ID. This removes the plugin’s directory from the user plugin location, but does not delete any external support data the plugin may have created.
+
+```bash
+apex --uninstall-plugin kbd
+```
+
 ## Header ID Options
 
 ### `--id-format FORMAT`
@@ -157,6 +214,26 @@ Disable relaxed table parsing.
 ```bash
 apex document.md --no-relaxed-tables
 ```
+
+### `--captions POSITION`
+
+Control the position of table captions. Captions are rendered as `<figcaption>` elements within `<figure class="table-figure">` wrappers.
+
+**Values:**
+- `above` - Place captions above the table
+- `below` - Place captions below the table (default)
+
+**Default:** `below`
+
+```bash
+# Place captions above tables
+apex document.md --captions above
+
+# Place captions below tables (default)
+apex document.md --captions below
+```
+
+**Note:** In standalone HTML output, table figures are styled with default CSS that centers and formats captions appropriately. The figure element shrinks to fit the table width, ensuring captions are properly aligned with the table.
 
 ### `--no-tables`
 

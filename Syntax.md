@@ -304,6 +304,25 @@ one | two | three
 
 This automatically becomes a table. See [Modes](Modes) for details.
 
+### Headerless Tables
+
+Apex supports tables that start with alignment rows (separator rows) without header rows. The alignment specified in the separator row is automatically applied to all columns:
+
+```markdown
+| --- | --- | --- |
+| a   | b   | c   |
+| 1   | 2   | 3   |
+```
+
+Alignment specifiers work as usual:
+
+```markdown
+|:---|:---:|---:|
+| left | center | right |
+```
+
+In this case, the first row (the alignment row) specifies the column alignment, and all subsequent data rows inherit that alignment. The empty header row that would normally be required is automatically handled.
+
 ### Advanced Table Features
 
 **Column spans (empty cells):**
@@ -337,6 +356,41 @@ The `^^` marker creates a row span on the cell above. Consecutive `^^` markers s
 
 A row where every cell contains only `===` (three or more equals, with optional extra `=` and whitespace) is treated as a **footer divider**. That row is removed from the output and all following rows are rendered inside `<tfoot>`.
 
+**Individual cell alignment:**
+
+Table cells can be aligned individually using colons, similar to Jekyll Spaceship:
+
+```markdown
+| Header | Header | Header |
+| --- | --- | --- |
+| :Left | Center: | :Center: |
+| Right: | Normal | :Left |
+```
+
+- `:Text` or `: Text` - Left align (leading colon)
+- `Text:` or `Text :` - Right align (trailing colon)
+- `:Text:` or `: Text :` - Center align (both colons)
+
+The colons are removed from the output, and the alignment is applied via CSS `text-align` styles. Escaped colons (`\:`) are not treated as alignment markers.
+
+**Combined row and column spans:**
+
+You can mix rowspans and colspans in the same table to create more complex layouts:
+
+```markdown
+[Employee Performance Q4]
+| Department  | Employee | Q1-Q2 Average | Q3     | Q4  | Overall |
+| ----------- | -------- | ------------- | ------ | --- | ------- |
+| Engineering | Alice    | 93.5          | 94     | 96  | 94.25   |
+| ^^          | Bob      | 89.0          | 87     | 91  | 89.00   |
+| Marketing   | Charlie  | 92.0          | Absent |     | 92.00   |
+| Sales       | Diana    | 87.5          | 88     | 90  | 88.50   |
+| ^^          | Eve      | 93.0          | 95     | 93  | 93.50   |
+{: .performance-table #q4-results}
+```
+
+Here `^^` creates rowspans for the `Department` column, while empty cells in the “Absent” row allow the “Q4” value to span visually.
+
 **Table captions:**
 ```markdown
 [Table Caption]
@@ -367,6 +421,8 @@ Table: Caption after table
 ```
 
 Pandoc-style `Table: Caption` lines are normalized to `[Caption]` before parsing, so they work with the same caption rendering as MultiMarkdown captions.
+
+**Caption position:** By default, captions appear **below** the table. Use the `--captions above` option to place captions above the table instead. The `--captions below` option (or default) places them below. See [Command Line Options](Command-Line-Options) for details.
 
 ## Footnotes
 

@@ -8,6 +8,7 @@
 - **[Command Line Options](Command-Line-Options)** - All CLI flags explained
 - **[Citations](Citations)** - Citations and bibliography guide
 - **[Metadata Transforms](Metadata-Transforms)** - Transform metadata values with `[%key:transform]`
+- **[Integrating with Pandoc](Pandoc-Integration)** - Use Apex with Pandoc for DOCX, PDF, and more
 - **[Header IDs](Header-IDs)** - How header IDs are generated
 - **[C API](C-API)** - Programmatic API documentation
 - **[Xcode Integration](Xcode-Integration)** - Using Apex in Xcode projects
