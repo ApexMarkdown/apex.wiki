@@ -323,6 +323,27 @@ Alignment specifiers work as usual:
 
 In this case, the first row (the alignment row) specifies the column alignment, and all subsequent data rows inherit that alignment. The empty header row that would normally be required is automatically handled.
 
+#### Row header columns
+
+You can also mark the **first column** as a row-header column by starting the header row with an **empty first cell**:
+
+```markdown
+|   | Header 1 | Header 2 |
+| Row 1 | data 1.1 | data 1.2 |
+| Row 2 | data 2.1 | data 2.2 |
+```
+
+When the first header cell is empty (for example, `| |` or `|   |`), Apex will:
+
+- Treat the rest of the header row as usual column headers.
+- Render the first cell of each body row as a **row header** using `<th scope="row">Row 1</th>`, `<th scope="row">Row 2</th>`, etc.
+
+Notes:
+
+- The row-header behavior only applies to the **first column** and only when the **first header cell is empty**.
+- Tables that start with `|data|data|` or `data|data` do **not** enable row headers.
+- This works together with all other table features (relaxed tables, headerless tables, colspans/rowspans, captions, etc.).
+
 ### Inline Tables from CSV/TSV
 
 In addition to regular pipe tables, Apex can convert inline CSV/TSV text into tables.

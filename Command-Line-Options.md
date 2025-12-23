@@ -113,6 +113,51 @@ Pretty-print HTML with indentation and whitespace.
 apex document.md --pretty
 ```
 
+### `--aria`
+
+Add ARIA labels and accessibility attributes to HTML output for better screen reader support.
+
+**When enabled, adds:**
+- `aria-label="Table of contents"` to TOC navigation elements (`<nav class="toc">`)
+- `role="figure"` to `<figure>` elements
+- `role="table"` to `<table>` elements
+- `id` attributes to `<figcaption>` elements within table figures (generated if missing, e.g., `table-caption-1`, `table-caption-2`)
+- `aria-describedby` attributes to tables linking them to their captions
+
+**Default:** Disabled (backward compatibility)
+
+**Examples:**
+```bash
+# Generate accessible HTML output
+apex document.md --aria
+
+# Combine with other options
+apex document.md --aria --standalone --pretty
+```
+
+**Output examples:**
+
+With `--aria` enabled, a table of contents generates:
+```html
+<nav class="toc" aria-label="Table of contents">
+  <ul>
+    <li><a href="#section">Section</a></li>
+  </ul>
+</nav>
+```
+
+Tables with captions get proper ARIA attributes:
+```html
+<figure class="table-figure" role="figure">
+  <figcaption id="table-caption-1">Table Title</figcaption>
+  <table role="table" aria-describedby="table-caption-1">
+    ...
+  </table>
+</figure>
+```
+
+**Note:** This option enhances accessibility without changing the visual appearance of the HTML. It's particularly useful for documents that will be read by screen readers or other assistive technologies.
+
 ## Plugin Management
 
 ### `--plugins`, `--no-plugins`
