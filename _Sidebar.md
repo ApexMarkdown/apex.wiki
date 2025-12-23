@@ -6,6 +6,7 @@
 - **[Syntax](Syntax)** - Complete syntax reference for unified mode
 - **[Modes](Modes)** - Understanding processor modes
 - **[Command Line Options](Command-Line-Options)** - All CLI flags explained
+- **[Multi-file Documents](Multi-File-Documents)** - Combining multiple files with `--combine`, `--mmd-merge`, and includes
 - **[Citations](Citations)** - Citations and bibliography guide
 - **[Metadata Transforms](Metadata-Transforms)** - Transform metadata values with `[%key:transform]`
 - **[Integrating with Pandoc](Pandoc-Integration)** - Use Apex with Pandoc for DOCX, PDF, and more
