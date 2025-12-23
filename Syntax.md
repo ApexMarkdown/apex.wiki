@@ -323,6 +323,63 @@ Alignment specifiers work as usual:
 
 In this case, the first row (the alignment row) specifies the column alignment, and all subsequent data rows inherit that alignment. The empty header row that would normally be required is automatically handled.
 
+### Inline Tables from CSV/TSV
+
+In addition to regular pipe tables, Apex can convert inline CSV/TSV text into tables.
+
+#### Fenced CSV/TSV tables
+
+Use a fenced code block with the info string `table`. The delimiter is detected automatically:
+
+- If any non-blank line contains a **tab**, the block is treated as TSV.
+- Otherwise, if any non-blank line contains a **comma**, the block is treated as CSV.
+- If no tabs or commas are found, the block is left unchanged as a normal `table`-info code block (useful for showing literal CSV/TSV).
+
+```table
+header 1,header 2,header 3
+data 1,data 2,data 3
+,,data 2c
+```
+
+You can also use TSV with real tab characters:
+
+```table
+col1\tcol2\tcol3
+val1\tval2\tval3
+```
+
+#### Alignment rows in CSV/TSV tables
+
+CSV/TSV inline tables can specify column alignment using a row of **alignment keywords**:
+
+```table
+H1,H2,H3
+left,center,right
+a,b,c
+```
+
+The alignment row is not rendered as data; it is converted to the equivalent Markdown alignment row:
+
+- `left` → `:---`
+- `center` → `:---:`
+- `right` → `---:`
+- `auto` → `---`
+
+If the first row contains only alignment keywords, it becomes a **headless table**: the alignment row is emitted first and all following rows become body rows. If there is **no alignment row at all**, Apex emits a default `---` separator row so that relaxed/headless table handling still works as expected.
+
+#### `<!--TABLE-->` markers
+
+You can also start an inline CSV/TSV table with an HTML comment:
+
+```markdown
+<!--TABLE-->
+header 1,header 2,header 3
+data 1,data 2,data 3
+,,data 2c
+```
+
+`<!--TABLE-->` consumes the following **contiguous non-blank lines** as table data (stopping at the first blank line), applies the same delimiter detection and optional alignment-row handling, and converts the block into a table. If no tabs or commas are found, the comment and lines are left unchanged.
+
 ### Advanced Table Features
 
 **Column spans (empty cells):**

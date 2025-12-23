@@ -575,6 +575,22 @@ If you are authoring a plugin for inclusion in the directory:
 - Add `title`, `author`, `description`, `homepage`, and `repo` to `plugin.yml` so directory tools and installers have complete metadata.
 - Ensure the `plugin.yml` and any scripts live at the **root** of the Git repository referenced by `repo`.
 
+### Uninstalling a plugin
+
+To remove a locally installed plugin, use:
+
+```bash
+apex --uninstall-plugin kbd
+```
+
+The `--uninstall-plugin` command:
+
+- Verifies that the plugin directory exists under the user plugin path (`$XDG_CONFIG_HOME/apex/plugins` or `~/.config/apex/plugins`).
+- Prompts for confirmation before deleting the plugin directory.
+- Removes only the plugin’s directory; support data under `.../apex/support/<plugin-id>/` is left intact.
+
+This command only works for plugins installed in the user plugin directory. Project-local plugins (in `.apex/plugins/`) must be removed manually by deleting the plugin directory.
+
 
 ## Share Your Plugin
 
