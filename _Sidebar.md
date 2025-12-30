@@ -4,6 +4,7 @@
 - **[Installation](Installation)** - How to build and install Apex
 - **[Usage](Usage)** - Basic usage examples
 - **[Syntax](Syntax)** - Complete syntax reference for unified mode
+- **[Inline Attribute Lists](Inline-Attribute-Lists)** - IALs and ALDs guide with examples
 - **[Modes](Modes)** - Understanding processor modes
 - **[Command Line Options](Command-Line-Options)** - All CLI flags explained
 - **[Multi-file Documents](Multi-File-Documents)** - Combining multiple files with `--combine`, `--mmd-merge`, and includes

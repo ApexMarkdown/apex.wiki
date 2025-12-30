@@ -1052,16 +1052,47 @@ This is [>(MD) Markdown] and [>(CSS) Cascading Style Sheets].
 
 ## Inline Attribute Lists (IAL)
 
-Kramdown syntax for adding attributes:
+Kramdown syntax for adding HTML attributes (IDs, classes, and custom key-value pairs) to Markdown elements.
 
+**Block-level IALs** appear on the line immediately after the element:
 ```markdown
-# Header {: #custom-id}
+# Header
+{: #custom-id}
 
 Paragraph with class.
 {: .important}
 
-## Another Header {: #section-2 .highlight key="value"}
+## Another Header
+{: #section-2 .highlight title="Section Title" lang="en"}
 ```
+
+**Inline IALs** appear immediately after the element within the paragraph:
+```markdown
+Here's a [styled link](url){:.button} with a class.
+
+This has **bold text**{:.bold-style} and *italic text*{:.italic-style}.
+```
+
+**Key-value pairs** allow custom attributes:
+```markdown
+Paragraph.
+{: title="Important Note" lang="en" data-custom="value"}
+
+[Link](url){:rel="nofollow" target="_blank"}
+```
+
+**Attribute List Definitions (ALDs)** define reusable attribute sets:
+```markdown
+# Header 1
+{:my-style}
+
+# Header 2
+{:my-style}
+
+{:my-style: #section-title .important .highlight lang="en"}
+```
+
+For complete documentation with examples, see [Inline Attribute Lists](Inline-Attribute-Lists).
 
 ## Table of Contents
 
