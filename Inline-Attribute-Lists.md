@@ -306,19 +306,36 @@ If the ALD `{:my-style: ...}` is defined, both elements will receive those attri
 
 ### Mixed Usage
 
-You can mix ALD references with additional attributes. The additional attributes override or extend the ALD:
+You can mix ALD references with additional attributes in the same IAL. The additional attributes override or extend the ALD:
 
 ```markdown
+{:base-style: #main .class1 .class2}
+
 # Heading 1
 {:base-style}
 
 # Heading 2
-{:base-style .highlight}
+{:base-style .class3}
 
-{:base-style: .important .note lang="en"}
+# Heading 3
+{:base-style #override-id}
+
+# Heading 4
+{:base-style .class3 rel="nofollow"}
 ```
 
-**Note:** Currently, ALD references and additional attributes cannot be combined in the same IAL. Use one or the other.
+Output:
+```html
+<h1 id="main" class="class1 class2">Heading 1</h1>
+<h1 id="main" class="class1 class2 class3">Heading 2</h1>
+<h1 id="override-id" class="class1 class2">Heading 3</h1>
+<h1 id="main" class="class1 class2 class3" rel="nofollow">Heading 4</h1>
+```
+
+**Behavior:**
+- **Classes**: Additional classes are appended to the ALD classes
+- **IDs**: If an ID is specified in the IAL, it overrides the ALD's ID
+- **Key-value attributes**: If a key exists in both ALD and IAL, the IAL value overrides the ALD value
 
 ## Important Notes
 

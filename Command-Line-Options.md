@@ -35,6 +35,35 @@ When a `SUMMARY.md` file is provided, Apex treats it as a **GitBook-style index*
 - Combines the linked files in link order.
 - Ignores external links containing `://` for combination purposes.
 
+### `--mmd-merge`
+
+Merge files from one or more MultiMarkdown `mmd_merge`-style index files into a single Markdown stream.
+
+**Behavior:**
+- Each non-empty, non-comment line in an index file specifies a document to include
+- Lines whose first non-whitespace character is `#` are treated as comments and ignored
+- Indentation (tabs or groups of four spaces) before the filename controls header level shifting
+- Each indent level shifts all Markdown headings in that file down one level (adds one `#`)
+- Output is raw Markdown suitable for piping into Apex
+
+**Example index file (`index.txt`):**
+```
+chapter1.md
+    section1.md
+    section2.md
+chapter2.md
+    section1.md
+```
+
+**Usage:**
+```bash
+# Merge and process in one step
+apex --mmd-merge index.txt | apex --mode mmd --standalone -o book.html
+
+# Merge multiple index files
+apex --mmd-merge index1.txt index2.txt | apex --standalone -o combined.html
+```
+
 ### `-m, --mode MODE`
 
 Set processor mode. See [Modes](Modes) for details.
@@ -69,12 +98,13 @@ Generate a complete HTML document with `<html>`, `<head>`, and `<body>` tags.
 apex document.md --standalone
 ```
 
-### `--style FILE`
+### `--style FILE`, `--css FILE`
 
-Link to a CSS file in the document head. Requires `--standalone`.
+Link to a CSS file in the document head. Requires `--standalone`. `--css` is an alias for `--style`. Overrides CSS metadata if present.
 
 ```bash
 apex document.md --standalone --style styles.css
+apex document.md --standalone --css styles.css
 ```
 
 ### `--embed-css`

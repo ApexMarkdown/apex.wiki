@@ -1092,6 +1092,29 @@ Paragraph.
 {:my-style: #section-title .important .highlight lang="en"}
 ```
 
+**ALD references can be combined with additional attributes** in the same IAL. Additional attributes override or extend the ALD:
+
+```markdown
+{:base-style: #main .class1 .class2}
+
+# Heading 1
+{:base-style}
+
+# Heading 2
+{:base-style .class3}
+
+# Heading 3
+{:base-style #override-id}
+
+# Heading 4
+{:base-style .class3 rel="nofollow"}
+```
+
+**Behavior:**
+- **Classes**: Additional classes are appended to the ALD classes
+- **IDs**: If an ID is specified in the IAL, it overrides the ALD's ID
+- **Key-value attributes**: If a key exists in both ALD and IAL, the IAL value overrides the ALD value
+
 For complete documentation with examples, see [Inline Attribute Lists](Inline-Attribute-Lists).
 
 ## Table of Contents
