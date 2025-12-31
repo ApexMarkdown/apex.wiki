@@ -977,6 +977,50 @@ Chemical: H~2~SO~4~    # Multiple subscripts within word
 ~h2o~                  # Underline (tildes at word boundaries)
 ```
 
+### `--[no-]divs`
+
+Control Pandoc fenced divs syntax processing. Fenced divs allow you to create HTML `<div>` elements with attributes using a special fence syntax (`::::: {#id .class} ... :::::`).
+
+**Default behavior:**
+- **Enabled** in: unified mode
+- **Disabled** in: all other modes
+
+**Examples:**
+```bash
+# Enable fenced divs in unified mode (default)
+apex document.md --mode unified --divs
+
+# Disable fenced divs in unified mode
+apex document.md --mode unified --no-divs
+```
+
+**Input:**
+```markdown
+::::: {#special .sidebar}
+Here is a paragraph.
+
+And another.
+:::::
+```
+
+**Output:**
+```html
+<div id="special" class="sidebar">
+<p>Here is a paragraph.</p>
+<p>And another.</p>
+</div>
+```
+
+**Features:**
+- Opening fences require at least 3 colons and must have attributes
+- Closing fences need at least 3 colons (no attributes)
+- Supports nested divs
+- Attributes can include ID (`{#id}`), classes (`{.class}`), and custom attributes (`key="value"`)
+- Single unbraced word is treated as a class name
+- Attributes can optionally be followed by trailing colons
+
+See [Syntax](Syntax#pandoc-fenced-divs) for complete documentation.
+
 **Output:**
 ```html
 <p>Water: H<sub>2</sub>O</p>

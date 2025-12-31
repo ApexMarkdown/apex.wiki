@@ -500,6 +500,21 @@ Table: Caption after table
 
 Pandoc-style `Table: Caption` lines are normalized to `[Caption]` before parsing, so they work with the same caption rendering as MultiMarkdown captions.
 
+Apex also supports **Pandoc table_attributes extension** using the `: Caption` syntax:
+
+```markdown
+| Key | Value |
+| --- | :---: |
+| one |   1   |
+| two |   2   |
+
+: Key value table {#table-id .testing key="value"}
+```
+
+The `: Caption` format (with optional IAL attributes) is recognized when it appears immediately before or after a table. IAL attributes in the caption are extracted and applied to the table element itself. This supports both Kramdown-style IALs (`{: #id .class}`) and Pandoc-style IALs without the colon (`{#id .class}`).
+
+**Note:** The `: Caption` syntax only works when adjacent to a table to avoid conflicts with definition list syntax. If a line starting with `:` is not next to a table, it will be processed as a definition list item.
+
 **Caption position:** By default, captions appear **below** the table. Use the `--captions above` option to place captions above the table instead. The `--captions below` option (or default) places them below. See [Command Line Options](Command-Line-Options) for details.
 
 ## Footnotes
@@ -1052,12 +1067,17 @@ This is [>(MD) Markdown] and [>(CSS) Cascading Style Sheets].
 
 ## Inline Attribute Lists (IAL)
 
-Kramdown syntax for adding HTML attributes (IDs, classes, and custom key-value pairs) to Markdown elements.
+Kramdown and Pandoc syntax for adding HTML attributes (IDs, classes, and custom key-value pairs) to Markdown elements.
+
+Apex supports both **Kramdown-style IALs** (`{: ...}`) and **Pandoc-style IALs** (`{#id .class}`). Both formats work identically throughout the document.
 
 **Block-level IALs** appear on the line immediately after the element:
 ```markdown
 # Header
 {: #custom-id}
+
+# Another Header
+{#custom-id-2 .highlight}
 
 Paragraph with class.
 {: .important}
@@ -1069,6 +1089,8 @@ Paragraph with class.
 **Inline IALs** appear immediately after the element within the paragraph:
 ```markdown
 Here's a [styled link](url){:.button} with a class.
+
+Here's a [Pandoc-style link](url){#link-id .button} with attributes.
 
 This has **bold text**{:.bold-style} and *italic text*{:.italic-style}.
 ```
@@ -1226,9 +1248,77 @@ The `markdown` attribute accepts:
 - `markdown="1"` or `markdown="block"` - Parse block-level Markdown
 - `markdown="span"` - Parse inline Markdown only
 
+### Pandoc Fenced Divs
+
+Apex supports Pandoc's fenced divs extension, which allows you to create HTML `<div>` elements with attributes using a special fence syntax. This feature is available in **unified mode only** and is enabled by default.
+
+**Basic syntax:**
+```markdown
+::::: {#special .sidebar}
+Here is a paragraph.
+
+And another.
+:::::
+```
+
+**Opening fences:**
+- Must contain at least 3 consecutive colons (`:::`)
+- Must have attributes (ID, classes, or custom attributes)
+- Attributes can optionally be followed by another string of consecutive colons
+
+**Closing fences:**
+- Must contain at least 3 consecutive colons (`:::`)
+- No attributes needed
+- Number of colons doesn't need to match the opening fence
+
+**Attributes:**
+Attributes use the same syntax as fenced code blocks:
+- `{#id}` - ID attribute
+- `{.class}` - Class attribute (can have multiple)
+- `key="value"` - Custom attributes with quoted values
+- `key='value'` - Custom attributes with single quotes
+- Single unbraced word is treated as a class name
+
+**Examples:**
+```markdown
+::: {#mydiv .container}
+Content here
+:::
+
+::: sidebar
+Single unbraced word becomes a class
+:::
+
+::::: {#special .warning .important key="value"}
+Div with ID, multiple classes, and custom attribute
+:::::
+
+::::: {#special .sidebar} ::::
+Trailing colons after attributes are allowed
+::::::::::::::::::
+```
+
+**Nested divs:**
+Fenced divs can be nested. Opening fences must have attributes:
+```markdown
+::: Warning ::::::
+This is a warning.
+
+::: Danger
+This is a warning within a warning.
+:::
+::::::::::::::::::
+```
+
+**Note:** Fenced divs should be separated by blank lines from preceding and following blocks for best results.
+
+**Control:**
+- Use `--divs` to explicitly enable (default in unified mode)
+- Use `--no-divs` to disable fenced divs processing
+
 ## Related
 
 - [Modes](Modes) - Which syntax is available in each mode
 - [Header IDs](Header-IDs) - Automatic header ID generation
-- [Command Line Options](Command-Line-Options) - Feature flags including `--[no-]autolink`, `--[no-]mixed-lists`, `--[no-]alpha-lists`, and `--[no-]sup-sub`
+- [Command Line Options](Command-Line-Options) - Feature flags including `--[no-]autolink`, `--[no-]mixed-lists`, `--[no-]alpha-lists`, `--[no-]sup-sub`, and `--[no-]divs`
 

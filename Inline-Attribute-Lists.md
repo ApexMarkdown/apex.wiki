@@ -6,9 +6,15 @@ This feature is available in **Kramdown** and **unified** modes.
 
 ## Overview
 
-IALs use the syntax `{: attributes}` and can be applied to:
+IALs use the syntax `{: attributes}` (Kramdown-style) or `{#id .class}` (Pandoc-style) and can be applied to:
 - **Block-level elements**: Headings, paragraphs, lists, blockquotes, code blocks, tables
 - **Span-level elements**: Links, images, emphasis (italic), strong (bold), code spans
+
+Apex supports both formats:
+- **Kramdown-style**: `{: #id .class key="value"}` - requires a colon after the opening brace
+- **Pandoc-style**: `{#id .class key="value"}` - no colon required
+
+Both formats work identically. For example, `{#my-id .my-class}` is equivalent to `{:#my-id .my-class}`.
 
 ALDs define reusable attribute sets with the syntax `{:ref-name: attributes}` and can be referenced in IALs using `{:ref-name}`.
 
@@ -22,6 +28,9 @@ For block-level elements, IALs appear on a separate line immediately after the e
 This is a paragraph with an ID and classes.
 {: #para-id .important .note}
 
+This is a paragraph using Pandoc-style IAL.
+{#para-id-2 .important .note}
+
 Another paragraph with custom attributes.
 {: title="Important Note" lang="en"}
 ```
@@ -29,6 +38,7 @@ Another paragraph with custom attributes.
 Output:
 ```html
 <p id="para-id" class="important note">This is a paragraph with an ID and classes.</p>
+<p id="para-id-2" class="important note">This is a paragraph using Pandoc-style IAL.</p>
 <p title="Important Note" lang="en">Another paragraph with custom attributes.</p>
 ```
 
@@ -40,12 +50,16 @@ Headings can have IALs on the same line or the next line:
 ```markdown
 # Heading {: #custom-id}
 ## Another Heading {: .highlight .large}
+## Pandoc-style Heading {#pandoc-id .highlight}
 ```
 
 **Next line:**
 ```markdown
 # Heading
 {: #custom-id .highlight}
+
+# Pandoc-style Heading
+{#pandoc-id-2 .highlight}
 
 ## Another Heading
 {: .section-title lang="en"}
@@ -55,7 +69,9 @@ Output:
 ```html
 <h1 id="custom-id">Heading</h1>
 <h2 class="highlight large">Another Heading</h2>
+<h2 id="pandoc-id" class="highlight">Pandoc-style Heading</h2>
 <h1 id="custom-id" class="highlight">Heading</h1>
+<h1 id="pandoc-id-2" class="highlight">Pandoc-style Heading</h1>
 <h2 class="section-title" lang="en">Another Heading</h2>
 ```
 
@@ -107,6 +123,52 @@ Output:
 </blockquote>
 ```
 
+### Tables
+
+Tables can have IALs applied on a separate line after the table:
+
+```markdown
+| Key | Value |
+| --- | :---: |
+| one |   1   |
+| two |   2   |
+{: #data-table .striped .bordered}
+```
+
+Output:
+```html
+<table id="data-table" class="striped bordered">
+  <!-- table content -->
+</table>
+```
+
+**Pandoc table_attributes extension:**
+
+Apex also supports Pandoc's `table_attributes` extension, which allows IAL attributes to be specified in table captions. When using Pandoc-style captions with the `: Caption` syntax, IAL attributes in the caption are extracted and applied to the table:
+
+```markdown
+| Key | Value |
+| --- | :---: |
+| one |   1   |
+| two |   2   |
+
+: Key value table {#table-id .testing key="value"}
+```
+
+This is equivalent to:
+
+```markdown
+| Key | Value |
+| --- | :---: |
+| one |   1   |
+| two |   2   |
+{: #table-id .testing key="value"}
+```
+
+Both Kramdown-style IALs (`{: #id .class}`) and Pandoc-style IALs without the colon (`{#id .class}`) are supported in table captions.
+
+**Note:** The `: Caption` syntax only works when adjacent to a table to avoid conflicts with definition list syntax. See [Syntax](Syntax) for more details on table captions.
+
 ## Inline IALs
 
 Inline IALs appear immediately after the element they apply to, within the same paragraph.
@@ -118,6 +180,8 @@ This is a [regular link](https://example.com) without attributes.
 
 Here's a [styled link](https://example.com){:.button} with a button class.
 
+Here's a [Pandoc-style link](https://example.com){#link-id .button} with attributes.
+
 You can have [multiple links](https://example.com){:.link-primary} with [different classes](https://example.com){:.link-secondary} in the same paragraph.
 
 A link with [custom attributes](https://example.com){:rel="nofollow" title="External Link"}.
@@ -127,6 +191,7 @@ Output:
 ```html
 <p>This is a <a href="https://example.com">regular link</a> without attributes.</p>
 <p>Here's a <a href="https://example.com" class="button">styled link</a> with a button class.</p>
+<p>Here's a <a href="https://example.com" id="link-id" class="button">Pandoc-style link</a> with attributes.</p>
 <p>You can have <a href="https://example.com" class="link-primary">multiple links</a> with <a href="https://example.com" class="link-secondary">different classes</a> in the same paragraph.</p>
 <p>A link with <a href="https://example.com" rel="nofollow" title="External Link">custom attributes</a>.</p>
 ```
