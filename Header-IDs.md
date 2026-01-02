@@ -24,6 +24,7 @@ Used by default in unified and GFM modes. Matches GitHub's header ID generation:
 - Punctuation is removed
 - Other whitespace is removed
 - Diacritics are normalized to ASCII equivalents (é → e, ñ → n, etc.)
+- **Emojis are converted to their textual names** (e.g., 😄 → "smile", 🚀 → "rocket")
 - Leading and trailing dashes are trimmed
 - Result is lowercased
 
@@ -31,6 +32,15 @@ Used by default in unified and GFM modes. Matches GitHub's header ID generation:
 ```markdown
 # Emoji Support
 → id="emoji-support"
+
+# 😄 Emoji Support
+→ id="smile-emoji-support"
+
+# 🚀
+→ id="rocket"
+
+# 👍 👎
+→ id="thumbsup-thumbsdown"
 
 # Hello—World
 → id="helloworld"
@@ -41,6 +51,8 @@ Used by default in unified and GFM modes. Matches GitHub's header ID generation:
 # Déjà Vu
 → id="deja-vu"
 ```
+
+**Note:** Emoji-to-name conversion matches Pandoc's GFM behavior, ensuring emojis in headers are represented as readable text in IDs. This only applies to GFM format; MMD and Kramdown formats preserve emojis as-is or remove them according to their respective rules.
 
 ### MultiMarkdown Format
 

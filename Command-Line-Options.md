@@ -243,6 +243,9 @@ Set header ID generation format. See [Header IDs](Header-IDs) for details.
 
 **Note:** Modes automatically set the format. This option is useful to override in unified mode.
 
+**GFM Format Features:**
+- In GFM format, emojis in headers are automatically converted to their textual names in IDs (e.g., `# 😄 Support` → `id="smile-support"`), matching Pandoc's GFM behavior.
+
 ```bash
 apex document.md --id-format mmd
 ```
@@ -1018,8 +1021,45 @@ And another.
 - Attributes can include ID (`{#id}`), classes (`{.class}`), and custom attributes (`key="value"`)
 - Single unbraced word is treated as a class name
 - Attributes can optionally be followed by trailing colons
+- Supports different HTML block elements using `>blocktype` syntax (e.g., `::: >aside {.sidebar} ... :::` creates `<aside>` instead of `<div>`)
 
-See [Syntax](Syntax#pandoc-fenced-divs) for complete documentation.
+See [Syntax](Syntax#pandoc-fenced-divs) for complete documentation, including block types like `>aside`, `>article`, `>section`, `>details`, and `>summary`.
+
+### `--[no-]spans`
+
+Control Pandoc-style bracketed spans syntax (`[text]{IAL}`). Bracketed spans convert to HTML `<span>` elements with attributes.
+
+**Default behavior:**
+- **Enabled** in: unified mode
+- **Disabled** in: all other modes
+
+**Examples:**
+```bash
+# Enable bracketed spans in unified mode (default)
+apex document.md --mode unified --spans
+
+# Disable bracketed spans in unified mode
+apex document.md --mode unified --no-spans
+```
+
+**Input:**
+```markdown
+This is [highlighted text]{.highlight} in a sentence.
+[Custom span]{#id .class key="value"}
+```
+
+**Output:**
+```html
+<p>This is <span class="highlight">highlighted text</span> in a sentence.</p>
+<p><span id="id" class="class" key="value">Custom span</span></p>
+```
+
+**Features:**
+- Supports IAL syntax for attributes (ID, classes, custom attributes)
+- Works with both Kramdown-style `{: #id .class}` and Pandoc-style `{#id .class}` attribute formats
+- Can be nested within other inline elements
+
+See [Syntax](Syntax#bracketed-spans) for complete documentation.
 
 **Output:**
 ```html

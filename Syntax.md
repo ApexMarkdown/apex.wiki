@@ -1310,6 +1310,61 @@ This is a warning within a warning.
 ::::::::::::::::::
 ```
 
+**Block types:**
+By default, fenced divs create `<div>` elements. You can specify different HTML block elements using the `>blocktype` syntax:
+
+```markdown
+::: >aside {.sidebar}
+This creates an <aside> element instead of a <div>.
+:::
+
+::: >article {#post .main}
+This creates an <article> element.
+:::
+
+::: >section {.container}
+This creates a <section> element.
+:::
+```
+
+**Common block types:**
+- `>div` - Default, creates a `<div>` element
+- `>aside` - Creates an `<aside>` element (sidebars, callouts)
+- `>article` - Creates an `<article>` element (main content)
+- `>section` - Creates a `<section>` element (document sections)
+- `>details` - Creates a `<details>` element (collapsible content)
+- `>summary` - Creates a `<summary>` element (for use inside `<details>`)
+
+**Nested block types:**
+You can nest different block types:
+```markdown
+::: >details {.warning} :::
+:::: >summary
+This is a summary
+::::
+This is the content of the details block
+:::
+
+::: >section {.outer}
+Outer section content.
+
+::: >aside {.inner}
+Inner aside content.
+:::
+
+More outer content.
+:::
+```
+
+**Block type with unbraced class:**
+The block type syntax works with unbraced class names:
+```markdown
+::: >aside Warning :::
+Warning content here
+:::
+```
+This creates `<aside class="Warning">...</aside>`.
+
 **Note:** Fenced divs should be separated by blank lines from preceding and following blocks for best results.
 
 **Control:**
