@@ -20,6 +20,38 @@ Display version information and exit.
 apex --version
 ```
 
+### `--[no-]progress`
+
+Show progress indicator during processing. Progress is displayed on stderr for operations that take longer than 1 second.
+
+**Default behavior:**
+- **Enabled** when stderr is a TTY (interactive terminal)
+- **Disabled** when stderr is not a TTY (pipes, redirects, etc.)
+
+**Examples:**
+```bash
+# Explicitly enable progress (useful when piping)
+apex document.md --progress | less
+
+# Explicitly disable progress
+apex document.md --no-progress
+
+# Progress is automatically enabled in interactive terminals
+apex document.md
+```
+
+**Behavior:**
+- Progress messages appear on stderr (not stdout)
+- Only shown for operations taking longer than 1 second
+- Automatically cleared when processing completes
+- Useful for monitoring long-running operations or when processing large files
+
+**Note:** Progress can also be controlled via the `APEX_PROGRESS` environment variable:
+```bash
+export APEX_PROGRESS=1  # Enable
+export APEX_PROGRESS=0  # Disable
+```
+
 ### `--combine`
 
 Concatenate one or more Markdown files into a single Markdown stream, expanding all supported include syntaxes (Marked `<<[file]`, MultiMarkdown `{{file}}`, iA Writer `/file`, CSV/TSV includes, etc.).
@@ -1060,6 +1092,46 @@ This is [highlighted text]{.highlight} in a sentence.
 - Can be nested within other inline elements
 
 See [Syntax](Syntax#bracketed-spans) for complete documentation.
+
+### `--[no-]emoji-autocorrect`
+
+Control emoji name autocorrect. When enabled, emoji names like `:rocket:` are automatically converted to Unicode emoji characters.
+
+**Default behavior:**
+- **Enabled** in: unified mode
+- **Disabled** in: all other modes
+
+**Examples:**
+```bash
+# Enable emoji autocorrect in unified mode (default)
+apex document.md --mode unified --emoji-autocorrect
+
+# Disable emoji autocorrect in unified mode
+apex document.md --mode unified --no-emoji-autocorrect
+
+# Enable emoji autocorrect in GFM mode
+apex document.md --mode gfm --emoji-autocorrect
+```
+
+**Input:**
+```markdown
+Success! :rocket: :tada: :sparkles:
+I :heart: Markdown!
+```
+
+**Output with emoji-autocorrect enabled:**
+```html
+<p>Success! 🚀 🎉 ✨</p>
+<p>I ❤️ Markdown!</p>
+```
+
+**Output with emoji-autocorrect disabled:**
+```html
+<p>Success! :rocket: :tada: :sparkles:</p>
+<p>I :heart: Markdown!</p>
+```
+
+**Note:** Apex supports 350+ GitHub emoji names. See [Syntax](Syntax#github-emoji) for more information.
 
 **Output:**
 ```html

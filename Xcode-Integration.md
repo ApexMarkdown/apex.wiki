@@ -48,15 +48,28 @@ Apex includes an Objective-C wrapper for easy integration:
 // Convert with default unified mode
 NSString *html = [NSString convertWithApex:markdownText];
 
-// Convert with specific mode
-NSString *gfmHtml = [NSString convertWithApex:markdownText mode:@"gfm"];
-NSString *mmdHtml = [NSString convertWithApex:markdownText mode:@"multimarkdown"];
-NSString *kramdownHtml = [NSString convertWithApex:markdownText mode:@"kramdown"];
+// Convert with specific mode using constants (recommended)
+NSString *gfmHtml = [NSString convertWithApex:markdownText mode:ApexModeGFM];
+NSString *mmdHtml = [NSString convertWithApex:markdownText mode:ApexModeMultiMarkdown];
+NSString *kramdownHtml = [NSString convertWithApex:markdownText mode:ApexModeKramdown];
+NSString *commonmarkHtml = [NSString convertWithApex:markdownText mode:ApexModeCommonmark];
+NSString *unifiedHtml = [NSString convertWithApex:markdownText mode:ApexModeUnified];
+
+// String literals also work (for backward compatibility)
+NSString *gfmHtml2 = [NSString convertWithApex:markdownText mode:@"gfm"];
+NSString *mmdHtml2 = [NSString convertWithApex:markdownText mode:@"multimarkdown"];
 ```
 
 ### API
 
 ```objective-c
+// Mode constants
+extern NSString * const ApexModeCommonmark;
+extern NSString * const ApexModeGFM;
+extern NSString * const ApexModeMultiMarkdown;
+extern NSString * const ApexModeKramdown;
+extern NSString * const ApexModeUnified;
+
 @interface NSString (Apex)
 
 + (NSString *)convertWithApex:(NSString *)markdown;
@@ -67,9 +80,44 @@ NSString *kramdownHtml = [NSString convertWithApex:markdownText mode:@"kramdown"
 
 **Parameters:**
 - `markdown` - Input Markdown text
-- `mode` - Processor mode: `@"unified"`, `@"gfm"`, `@"mmd"`, `@"kramdown"`, or `@"commonmark"`
+- `mode` - Processor mode: Use `ApexMode*` constants (recommended) or string literals:
+  - `ApexModeCommonmark` or `@"commonmark"` - Pure CommonMark specification
+  - `ApexModeGFM` or `@"gfm"` - GitHub Flavored Markdown
+  - `ApexModeMultiMarkdown` or `@"multimarkdown"` / `@"mmd"` - MultiMarkdown compatibility
+  - `ApexModeKramdown` or `@"kramdown"` - Kramdown compatibility
+  - `ApexModeUnified` or `@"unified"` - All features enabled (default)
 
 **Returns:** HTML string (autoreleased)
+
+**Note:** Using the `ApexMode*` constants is recommended to avoid typos and provides autocomplete support in Xcode. String literals are still supported for backward compatibility.
+
+## Mode Constants
+
+Apex provides NSString constants for processor modes to avoid ambiguity and typos:
+
+```objective-c
+// Available constants
+ApexModeCommonmark      // @"commonmark"
+ApexModeGFM             // @"gfm"
+ApexModeMultiMarkdown   // @"multimarkdown"
+ApexModeKramdown        // @"kramdown"
+ApexModeUnified         // @"unified"
+```
+
+**Benefits:**
+- **Type safety**: Xcode autocomplete suggests available modes
+- **No typos**: Compile-time checking prevents invalid mode strings
+- **Self-documenting**: Constants make code more readable
+- **Refactoring**: Easy to find all usages if mode names change
+
+**Example:**
+```objective-c
+// Good: Using constants
+NSString *html = [NSString convertWithApex:markdown mode:ApexModeMultiMarkdown];
+
+// Also works: String literals (for backward compatibility)
+NSString *html2 = [NSString convertWithApex:markdown mode:@"multimarkdown"];
+```
 
 ## Direct C API Usage
 
@@ -167,8 +215,15 @@ import Foundation
 // Use Objective-C wrapper
 let html = NSString.convert(withApex: markdownText)
 
-// Or with mode
-let gfmHtml = NSString.convert(withApex: markdownText, mode: "gfm")
+// With mode constants (recommended)
+let gfmHtml = NSString.convert(withApex: markdownText, mode: ApexModeGFM)
+let mmdHtml = NSString.convert(withApex: markdownText, mode: ApexModeMultiMarkdown)
+let kramdownHtml = NSString.convert(withApex: markdownText, mode: ApexModeKramdown)
+let commonmarkHtml = NSString.convert(withApex: markdownText, mode: ApexModeCommonmark)
+let unifiedHtml = NSString.convert(withApex: markdownText, mode: ApexModeUnified)
+
+// String literals also work
+let gfmHtml2 = NSString.convert(withApex: markdownText, mode: "gfm")
 ```
 
 For direct C API access, create a Swift bridging header:
