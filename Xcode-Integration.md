@@ -1,15 +1,76 @@
 # Xcode Integration
 
-This guide covers integrating Apex into Xcode projects, particularly for macOS applications.
+This guide covers integrating Apex into Xcode projects for macOS and iOS applications.
 
-## Framework Build
+## Production Readiness
 
-Apex builds as a macOS framework suitable for Xcode integration:
+**Important:** Apex is currently in a pre-1.0 development stage. The API and implementation are still evolving, and breaking changes may occur between versions. Apex should only be used for testing and development purposes at this time.
+
+Once Apex reaches version 1.0, the project will follow [Semantic Versioning](https://semver.org/). This means:
+- **Major versions** (1.0, 2.0, etc.) may include breaking API changes
+- **Minor versions** (1.1, 1.2, etc.) will add new features while maintaining backward compatibility
+- **Patch versions** (1.0.1, 1.0.2, etc.) will only include bug fixes and will maintain full backward compatibility
+
+For production use, please wait for the stable 1.0 release. Until then, please report any issues or provide feedback to help shape the final API.
+
+## Swift Package Manager (SPM) - Recommended
+
+The easiest way to integrate Apex into your Xcode project is using Swift Package Manager.
+
+### Adding Apex via SPM
+
+1. In Xcode, select your project in the navigator
+2. Select your target
+3. Go to the "Package Dependencies" tab
+4. Click the "+" button
+5. Enter the repository URL: `https://github.com/ApexMarkdown/apex`
+6. Select the version or branch you want to use
+7. Click "Add Package"
+8. Select the "Apex" library product
+9. Click "Add Package"
+
+### Using Apex in Your Code
+
+Once added via SPM, simply import and use:
+
+```swift
+import Apex
+
+// Basic usage
+let markdown = "# Hello World"
+let html = markdown.apexHTML()
+
+// With mode
+let html2 = markdown.apexHTML(mode: .gfm)
+
+// With options
+var options = ApexOptions()
+options.pretty = true
+options.generateHeaderIDs = true
+let html3 = markdown.apexHTML(mode: .unified, options: options)
+```
+
+### Platform Support
+
+- **macOS**: 10.13+ (High Sierra)
+- **iOS**: 11.0+
+
+### SPM Benefits
+
+- Automatic dependency management
+- No manual framework embedding
+- Works with both macOS and iOS
+- Easy version updates
+- Integrated with Xcode's build system
+
+## Framework Build (Alternative)
+
+Apex can also be built as a framework for manual integration:
 
 ```bash
 cd apex
 mkdir build && cd build
-cmake ..
+cmake -DBUILD_FRAMEWORK=ON ..
 make
 ```
 
@@ -17,13 +78,17 @@ The framework will be at `build/Apex.framework`.
 
 ## Adding to Xcode Project
 
-### Method 1: Framework Reference
+### Method 1: Swift Package Manager (Recommended)
+
+See the SPM section above for the easiest integration method.
+
+### Method 2: Framework Reference
 
 1. Drag `Apex.framework` into your Xcode project
 2. Add to "Frameworks, Libraries, and Embedded Content"
 3. Set "Embed & Sign" for the framework
 
-### Method 2: CMake Integration
+### Method 3: CMake Integration
 
 If your project uses CMake:
 
@@ -72,8 +137,37 @@ extern NSString * const ApexModeUnified;
 
 @interface NSString (Apex)
 
+// Basic conversion methods
 + (NSString *)convertWithApex:(NSString *)markdown;
 + (NSString *)convertWithApex:(NSString *)markdown mode:(NSString *)mode;
+
+// Standalone HTML document generation
++ (NSString *)convertWithApex:(NSString *)markdown
+                         mode:(NSString *)mode
+                   standalone:(BOOL)standalone
+                    stylesheet:(NSString * _Nullable)stylesheetPath
+                         title:(NSString * _Nullable)title;
+
+// Pretty-printed HTML output
++ (NSString *)convertWithApex:(NSString *)markdown
+                         mode:(NSString *)mode
+                        pretty:(BOOL)pretty;
+
+// Dictionary-based options configuration
++ (NSString *)convertWithApex:(NSString *)markdown
+                         mode:(NSString *)mode
+                    options:(NSDictionary<NSString *, id> * _Nullable)options;
+
+// Swift-friendly convenience method with common options
++ (NSString *)convertWithApex:(NSString *)markdown
+                         mode:(NSString *)mode
+              generateHeaderIDs:(BOOL)generateHeaderIDs
+                    hardBreaks:(BOOL)hardBreaks
+                        pretty:(BOOL)pretty;
+
+// Instance methods for convenient usage
+- (NSString *)apexHTML;
+- (NSString *)apexHTMLWithMode:(NSString *)mode;
 
 @end
 ```
@@ -90,6 +184,102 @@ extern NSString * const ApexModeUnified;
 **Returns:** HTML string (autoreleased)
 
 **Note:** Using the `ApexMode*` constants is recommended to avoid typos and provides autocomplete support in Xcode. String literals are still supported for backward compatibility.
+
+### Convenience Methods
+
+Apex provides additional convenience methods for common use cases:
+
+#### Standalone HTML Documents
+
+Generate complete HTML5 documents with stylesheet and title:
+
+```objective-c
+// Generate standalone HTML document
+NSString *html = [NSString convertWithApex:markdown
+                                     mode:ApexModeUnified
+                               standalone:YES
+                                stylesheet:@"style.css"
+                                     title:@"My Document"];
+
+// Without stylesheet or title
+NSString *html2 = [NSString convertWithApex:markdown
+                                       mode:ApexModeGFM
+                                 standalone:YES
+                                  stylesheet:nil
+                                       title:nil];
+```
+
+#### Pretty-Printed HTML
+
+Generate formatted HTML with indentation:
+
+```objective-c
+// Pretty-print HTML output
+NSString *html = [NSString convertWithApex:markdown
+                                     mode:ApexModeUnified
+                                    pretty:YES];
+```
+
+#### Dictionary-Based Options
+
+Configure multiple options at once using a dictionary:
+
+```objective-c
+// Configure multiple options
+NSDictionary *options = @{
+    @"pretty": @YES,
+    @"standalone": @YES,
+    @"stylesheet": @"style.css",
+    @"title": @"My Document",
+    @"hardBreaks": @YES,
+    @"generateHeaderIDs": @YES,
+    @"headerAnchors": @NO,
+    @"obfuscateEmails": @YES,
+    @"embedImages": @NO
+};
+
+NSString *html = [NSString convertWithApex:markdown
+                                     mode:ApexModeUnified
+                                   options:options];
+```
+
+**Supported dictionary keys:**
+- `@"pretty"` - NSNumber (BOOL): Pretty-print HTML with indentation
+- `@"standalone"` - NSNumber (BOOL): Generate complete HTML5 document
+- `@"stylesheet"` - NSString: Path to CSS file to link in document head
+- `@"title"` - NSString: Document title
+- `@"hardBreaks"` - NSNumber (BOOL): Treat newlines as hard breaks
+- `@"generateHeaderIDs"` - NSNumber (BOOL): Generate IDs for headers
+- `@"unsafe"` - NSNumber (BOOL): Allow raw HTML in output
+- `@"headerAnchors"` - NSNumber (BOOL): Generate anchor tags instead of header IDs
+- `@"obfuscateEmails"` - NSNumber (BOOL): Obfuscate email links using HTML entities
+- `@"embedImages"` - NSNumber (BOOL): Embed local images as base64 data URLs
+
+#### Swift-Friendly Convenience Method
+
+Combine common options in a single method call (ideal for Swift):
+
+```objective-c
+// Combine common options
+NSString *html = [NSString convertWithApex:markdown
+                                     mode:ApexModeUnified
+                          generateHeaderIDs:YES
+                                hardBreaks:YES
+                                    pretty:YES];
+```
+
+#### Instance Methods
+
+Use instance methods for more natural, fluent syntax:
+
+```objective-c
+// Instance method with default unified mode
+NSString *markdown = @"# Hello World";
+NSString *html = [markdown apexHTML];
+
+// Instance method with specific mode
+NSString *html2 = [markdown apexHTMLWithMode:ApexModeGFM];
+```
 
 ## Mode Constants
 
@@ -205,9 +395,124 @@ If using static library:
 -L$(SRCROOT)/apex/build -lapex
 ```
 
+### Swift API Support
+
+To use the idiomatic Swift API (`Apex.swift`):
+
+1. **If using the framework:** The Swift file is automatically included when you link `Apex.framework`
+2. **If using source files directly:** Add `apex/objc/Apex.swift` to your Xcode project
+3. **Swift/Objective-C Bridging:** Xcode will automatically create a bridging header if needed
+
+The Swift API provides:
+- Type-safe `ApexMode` enum instead of string constants
+- `ApexOptions` struct for configuration
+- Idiomatic String extensions
+- Static `Apex` converter struct
+
 ## Swift Integration
 
-Apex can be used from Swift via the Objective-C wrapper:
+Apex provides an idiomatic Swift API wrapper (`Apex.swift`) that offers type-safe enums and structs over the Objective-C API.
+
+### Idiomatic Swift API (Recommended)
+
+```swift
+import Foundation
+// Import Apex.swift (automatically available when framework is linked)
+
+// Basic conversion with default unified mode
+let markdown = "# Hello World"
+let html = markdown.apexHTML()
+
+// With type-safe mode enum
+let gfmHtml = markdown.apexHTML(mode: .gfm)
+let mmdHtml = markdown.apexHTML(mode: .multimarkdown)
+let kramdownHtml = markdown.apexHTML(mode: .kramdown)
+let commonmarkHtml = markdown.apexHTML(mode: .commonmark)
+let unifiedHtml = markdown.apexHTML(mode: .unified)
+
+// Using ApexOptions struct (type-safe)
+var options = ApexOptions()
+options.pretty = true
+options.standalone = true
+options.stylesheet = "style.css"
+options.title = "My Document"
+options.generateHeaderIDs = true
+options.hardBreaks = true
+options.obfuscateEmails = true
+
+let configuredHtml = markdown.apexHTML(mode: .unified, options: options)
+
+// Or use static Apex converter
+let html2 = Apex.convert(markdown)
+let html3 = Apex.convert(markdown, mode: .gfm)
+let html4 = Apex.convert(markdown, mode: .unified, options: options)
+
+// Standalone HTML document
+let standaloneHtml = markdown.apexHTML(
+    mode: .unified,
+    standalone: true,
+    stylesheet: "style.css",
+    title: "My Document"
+)
+
+// Pretty-printed HTML
+let prettyHtml = markdown.apexHTML(pretty: true, mode: .unified)
+
+// Common options combined
+let commonOptionsHtml = markdown.apexHTML(
+    mode: .unified,
+    generateHeaderIDs: true,
+    hardBreaks: true,
+    pretty: true
+)
+```
+
+### ApexMode Enum
+
+Type-safe processor mode enum:
+
+```swift
+public enum ApexMode: String, CaseIterable {
+    case commonmark
+    case gfm
+    case multimarkdown
+    case kramdown
+    case unified
+}
+```
+
+### ApexOptions Struct
+
+Type-safe options configuration:
+
+```swift
+public struct ApexOptions {
+    public var pretty: Bool = false
+    public var standalone: Bool = false
+    public var stylesheet: String? = nil
+    public var title: String? = nil
+    public var hardBreaks: Bool = false
+    public var generateHeaderIDs: Bool = false
+    public var unsafe: Bool = false
+    public var headerAnchors: Bool = false
+    public var obfuscateEmails: Bool = false
+    public var embedImages: Bool = false
+
+    public static let `default` = ApexOptions()
+}
+```
+
+**Example usage:**
+```swift
+var options = ApexOptions.default
+options.pretty = true
+options.generateHeaderIDs = true
+let html = markdown.apexHTML(mode: .gfm, options: options)
+```
+
+### Objective-C Bridge (Alternative)
+
+You can also use the Objective-C API directly from Swift:
 
 ```swift
 import Foundation
@@ -215,15 +520,20 @@ import Foundation
 // Use Objective-C wrapper
 let html = NSString.convert(withApex: markdownText)
 
-// With mode constants (recommended)
+// With mode constants
 let gfmHtml = NSString.convert(withApex: markdownText, mode: ApexModeGFM)
-let mmdHtml = NSString.convert(withApex: markdownText, mode: ApexModeMultiMarkdown)
-let kramdownHtml = NSString.convert(withApex: markdownText, mode: ApexModeKramdown)
-let commonmarkHtml = NSString.convert(withApex: markdownText, mode: ApexModeCommonmark)
-let unifiedHtml = NSString.convert(withApex: markdownText, mode: ApexModeUnified)
 
-// String literals also work
-let gfmHtml2 = NSString.convert(withApex: markdownText, mode: "gfm")
+// Dictionary-based options
+let options: [String: Any] = [
+    "pretty": true,
+    "standalone": true,
+    "stylesheet": "style.css"
+]
+let configuredHtml = NSString.convert(
+    withApex: markdownText,
+    mode: ApexModeUnified,
+    options: options
+)
 ```
 
 For direct C API access, create a Swift bridging header:
@@ -246,6 +556,24 @@ func convertMarkdown(_ text: String) -> String? {
 
 ## Troubleshooting
 
+### Swift Package Manager Issues
+
+**Package Resolution Fails:**
+- Ensure you have an active internet connection
+- Check that the repository URL is correct: `https://github.com/ApexMarkdown/apex`
+- Try cleaning derived data: `File > Packages > Reset Package Caches`
+- Verify your Xcode version supports the required Swift tools version (5.7+)
+
+**Build Errors:**
+- Ensure your deployment target matches Apex's requirements (macOS 10.13+, iOS 11+)
+- Clean build folder: `Product > Clean Build Folder` (Shift+Cmd+K)
+- Try removing and re-adding the package dependency
+
+**Module Not Found:**
+- Ensure you've imported the module: `import Apex`
+- Check that the Apex library product is added to your target's dependencies
+- Verify the package resolved successfully in the Package Dependencies tab
+
 ### Framework Not Found
 
 Ensure the framework is:
@@ -255,15 +583,16 @@ Ensure the framework is:
 
 ### Linker Errors
 
-- Ensure `Apex.framework` is linked
+- Ensure `Apex.framework` is linked (or Apex package is added via SPM)
 - Check framework search paths
 - Verify architecture matches (arm64 vs x86_64)
 
 ### Runtime Errors
 
-- Ensure framework is embedded (not just linked)
+- Ensure framework is embedded (not just linked) if using framework method
 - Check code signing settings
 - Verify framework is built for correct deployment target
+- For SPM: Ensure the package is properly resolved and built
 
 ## Performance
 
@@ -273,6 +602,31 @@ Apex is built on cmark-gfm, which is highly optimized:
 - Large documents (< 1MB): < 1s
 
 The Objective-C wrapper adds minimal overhead.
+
+## Module Map
+
+Apex includes a module map (`include/apex/module.modulemap`) that allows Swift to import the C API directly:
+
+```swift
+import Apex
+
+// Direct C API access (advanced usage)
+let opts = apex_options_default()
+// ... configure options ...
+let html = apex_markdown_to_html(markdown, markdown.count, &opts)
+```
+
+The module map is automatically included when using SPM or the framework.
+
+## Comparison of Integration Methods
+
+| Method | Ease of Use | Platform Support | Maintenance |
+|--------|-------------|------------------|-------------|
+| **Swift Package Manager** | ⭐⭐⭐⭐⭐ | macOS + iOS | Automatic updates |
+| Framework | ⭐⭐⭐ | macOS only | Manual updates |
+| CMake | ⭐⭐ | macOS + Linux | Manual integration |
+
+**Recommendation:** Use Swift Package Manager for the easiest integration and best cross-platform support.
 
 ## Related
 
