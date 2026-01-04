@@ -1,4 +1,4 @@
-## Multi-file documents with Apex
+# Multi-file documents with Apex
 
 Apex can assemble larger documents from many smaller Markdown files. There are two primary tools for this:
 

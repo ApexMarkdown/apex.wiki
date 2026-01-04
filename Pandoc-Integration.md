@@ -1,4 +1,4 @@
-## Integrating with Pandoc
+# Integrating with Pandoc
 
 Apex focuses on producing high‑quality HTML. For richer publishing targets like DOCX, PDF, RTF, OPML, ODT, and more, you can combine Apex with [Pandoc](https://pandoc.org) by piping Apex’s HTML output into Pandoc.
 

@@ -1,4 +1,4 @@
-## Plugins
+# Plugins
 
 Apex supports a lightweight plugin system that lets you add new syntax and post‑processing behavior **without patching the core**. Plugins can be small scripts (Ruby, Python, etc.) or simple declarative regex rules defined in YAML.
 
