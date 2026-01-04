@@ -83,7 +83,7 @@ Used in MultiMarkdown mode. Preserves dashes and diacritics:
 Used in Kramdown mode. More aggressive punctuation handling:
 
 **Rules:**
-- Spaces become multiple dashes (one per space)
+- Spaces become single dashes (one dash per space)
 - Em dashes (—) and en dashes (–) are removed
 - Diacritics are removed (not normalized)
 - Punctuation becomes dashes (except trailing punctuation is removed)
@@ -95,13 +95,13 @@ Used in Kramdown mode. More aggressive punctuation handling:
 **Examples:**
 ```markdown
 # Hello, World!
-→ id="hello--world"
+→ id="hello-world"
 
 # C++ Programming
-→ id="c---programming"
+→ id="c-programming"
 
 # Test (Example)
-→ id="test---example"
+→ id="test-example"
 ```
 
 ## Setting ID Format
@@ -217,9 +217,9 @@ With `--id-format mmd`:
 With `--id-format kramdown`:
 
 ```html
-<h1 id="getting--started--with--apex">Getting Started with Apex</h1>
-<h1 id="advanced--features">Advanced Features</h1>
-<h1 id="c---integration">C Integration</h1>
+<h1 id="getting-started-with-apex">Getting Started with Apex</h1>
+<h1 id="advanced-features">Advanced Features</h1>
+<h1 id="c-integration">C Integration</h1>
 ```
 
 ## Linking to Headers
