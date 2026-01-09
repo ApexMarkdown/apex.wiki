@@ -28,16 +28,17 @@ Unified mode enables all features from all other modes. This is the default mode
 - ✅ Definition lists
 - ✅ Smart typography
 - ✅ Math support (`$inline$` and `$$display$$`)
+- ✅ Superscript and subscript (`x^2^`, `H~2~O`)
 - ✅ Wiki links (`[[Page]]`) - **Requires `--wikilinks` flag** (disabled by default)
 - ✅ Critic Markup
 - ✅ Callouts
 - ✅ File includes
 - ✅ Metadata blocks (YAML, MMD, Pandoc)
-- ✅ Metadata variables (`[%key]`) - See [Metadata Transforms](Metadata-Transforms) for transform syntax - See [Metadata Transforms](Metadata-Transforms) for transform syntax
+- ✅ Metadata variables (`[%key]`) - See [Metadata Transforms](Metadata-Transforms) for transform syntax
 - ✅ Abbreviations
-- ✅ Inline Attribute Lists (IAL)
+- ✅ Inline Attribute Lists (IAL), including fenced divs and bracketed spans
 - ✅ Relaxed tables (default)
-- ✅ GitHub Emoji (`:emoji_name:`)
+- ✅ GitHub Emoji / emoji autocorrect (`:emoji_name:`)
 
 ### ID Format
 
