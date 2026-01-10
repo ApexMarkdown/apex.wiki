@@ -338,6 +338,7 @@ These are typically enabled/disabled based on the selected mode, but can be over
 ## Table Options
 
 - `relaxed_tables` - Support tables without separator rows (Kramdown-style, default: true in Unified/Kramdown modes)
+- `per_cell_alignment` - Enable per-cell alignment markers using colons at start/end of cells (default: true in Unified mode, false in other modes)
 
 ## Complete Example
 

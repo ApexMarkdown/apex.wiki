@@ -325,6 +325,24 @@ Disable relaxed table parsing.
 apex document.md --no-relaxed-tables
 ```
 
+### `--per-cell-alignment`
+
+Enable per-cell alignment markers in tables. When enabled, cells starting with a colon (`:`) are left-aligned, ending with a colon (`:`) are right-aligned, or both (`:content:`) are center-aligned. The colons are stripped from the output and replaced with `style="text-align: ..."` attributes.
+
+**Default:** Enabled in unified mode, disabled in other modes.
+
+```bash
+apex document.md --per-cell-alignment
+```
+
+### `--no-per-cell-alignment`
+
+Disable per-cell alignment markers in tables.
+
+```bash
+apex document.md --no-per-cell-alignment
+```
+
 ### `--captions POSITION`
 
 Control the position of table captions. Captions are rendered as `<figcaption>` elements within `<figure class="table-figure">` wrappers.
@@ -760,7 +778,7 @@ Most command-line options can be controlled via document metadata, allowing diff
 **Boolean options** accept `true`/`false`, `yes`/`no`, or `1`/`0` (case-insensitive, downcased). **String options** use the value directly.
 
 **Supported boolean options:**
-- `indices`, `wikilinks`, `includes`, `relaxed-tables`, `alpha-lists`, `mixed-lists`
+- `indices`, `wikilinks`, `includes`, `relaxed-tables`, `per-cell-alignment`, `alpha-lists`, `mixed-lists`
 - `sup-sub`, `autolink`, `transforms`, `unsafe`, `tables`, `footnotes`
 - `smart`, `math`, `ids`, `header-anchors`, `embed-images`
 - `link-citations`, `show-tooltips`, `suppress-bibliography`, `suppress-index`

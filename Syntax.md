@@ -278,7 +278,23 @@ ___
 
 ## Tables
 
-### Standard Tables
+Apex supports comprehensive table syntax including standard pipe tables, CSV/TSV tables, and advanced features. For complete table documentation, see [Tables](Tables).
+
+### Quick Reference
+
+- **Standard pipe tables** with column alignment (`:---`, `:---:`, `---:`)
+- **Relaxed tables** (no separator row required in unified/kramdown modes)
+- **Headerless tables** with alignment rows
+- **Row header columns** (first column as row header)
+- **Inline CSV/TSV tables** from fenced code blocks or `<!--TABLE-->` markers
+- **Column spans** using empty cells or `<<` marker
+- **Row spans** using `^^` marker
+- **Table footers** using `===` separator rows
+- **Individual cell alignment** using colons (`:Left`, `Center:`, `:Center:`)
+- **Table captions** in multiple formats (`[Caption]`, `Table: Caption`, `: Caption`)
+- **Inline Attribute Lists (IALs)** for adding IDs, classes, and custom attributes to tables
+
+### Basic Example
 
 ```markdown
 | Header 1 | Header 2 | Header 3 |
@@ -287,235 +303,9 @@ ___
 | Data     |   Data   |     Data |
 ```
 
-Column alignment:
-- `:---` or `---` - Left (default)
-- `:---:` - Center
-- `---:` - Right
+Column alignment: `:---` (left, default), `:---:` (center), `---:` (right).
 
-### Relaxed Tables
-
-In unified and kramdown modes, tables don't require separator rows:
-
-```markdown
-one | two | three
-1 | 2 | 3
-4 | 5 | 6
-```
-
-This automatically becomes a table. See [Modes](Modes) for details.
-
-### Headerless Tables
-
-Apex supports tables that start with alignment rows (separator rows) without header rows. The alignment specified in the separator row is automatically applied to all columns:
-
-```markdown
-| --- | --- | --- |
-| a   | b   | c   |
-| 1   | 2   | 3   |
-```
-
-Alignment specifiers work as usual:
-
-```markdown
-|:---|:---:|---:|
-| left | center | right |
-```
-
-In this case, the first row (the alignment row) specifies the column alignment, and all subsequent data rows inherit that alignment. The empty header row that would normally be required is automatically handled.
-
-#### Row header columns
-
-You can also mark the **first column** as a row-header column by starting the header row with an **empty first cell**:
-
-```markdown
-|   | Header 1 | Header 2 |
-| Row 1 | data 1.1 | data 1.2 |
-| Row 2 | data 2.1 | data 2.2 |
-```
-
-When the first header cell is empty (for example, `| |` or `|   |`), Apex will:
-
-- Treat the rest of the header row as usual column headers.
-- Render the first cell of each body row as a **row header** using `<th scope="row">Row 1</th>`, `<th scope="row">Row 2</th>`, etc.
-
-Notes:
-
-- The row-header behavior only applies to the **first column** and only when the **first header cell is empty**.
-- Tables that start with `|data|data|` or `data|data` do **not** enable row headers.
-- This works together with all other table features (relaxed tables, headerless tables, colspans/rowspans, captions, etc.).
-
-### Inline Tables from CSV/TSV
-
-In addition to regular pipe tables, Apex can convert inline CSV/TSV text into tables.
-
-#### Fenced CSV/TSV tables
-
-Use a fenced code block with the info string `table`. The delimiter is detected automatically:
-
-- If any non-blank line contains a **tab**, the block is treated as TSV.
-- Otherwise, if any non-blank line contains a **comma**, the block is treated as CSV.
-- If no tabs or commas are found, the block is left unchanged as a normal `table`-info code block (useful for showing literal CSV/TSV).
-
-```table
-header 1,header 2,header 3
-data 1,data 2,data 3
-,,data 2c
-```
-
-You can also use TSV with real tab characters:
-
-```table
-col1\tcol2\tcol3
-val1\tval2\tval3
-```
-
-#### Alignment rows in CSV/TSV tables
-
-CSV/TSV inline tables can specify column alignment using a row of **alignment keywords**:
-
-```table
-H1,H2,H3
-left,center,right
-a,b,c
-```
-
-The alignment row is not rendered as data; it is converted to the equivalent Markdown alignment row:
-
-- `left` → `:---`
-- `center` → `:---:`
-- `right` → `---:`
-- `auto` → `---`
-
-If the first row contains only alignment keywords, it becomes a **headless table**: the alignment row is emitted first and all following rows become body rows. If there is **no alignment row at all**, Apex emits a default `---` separator row so that relaxed/headless table handling still works as expected.
-
-#### `<!--TABLE-->` markers
-
-You can also start an inline CSV/TSV table with an HTML comment:
-
-```markdown
-<!--TABLE-->
-header 1,header 2,header 3
-data 1,data 2,data 3
-,,data 2c
-```
-
-`<!--TABLE-->` consumes the following **contiguous non-blank lines** as table data (stopping at the first blank line), applies the same delimiter detection and optional alignment-row handling, and converts the block into a table. If no tabs or commas are found, the comment and lines are left unchanged.
-
-### Advanced Table Features
-
-**Column spans (empty cells):**
-```markdown
-| A   | B   | C   |
-| --- | --- | --- |
-| D   |     |     |
-```
-
-Empty cells merge with the previous cell.
-
-**Row spans:**
-```markdown
-| A   | B   |
-| --- | --- |
-| C   | D   |
-| ^^  | E   |
-```
-
-The `^^` marker creates a row span on the cell above. Consecutive `^^` markers stack to create larger row spans.
-
-**Table footers (tfoot):**
-```markdown
-| h1  |  h2   | h3  |
-| --- | :---: | --- |
-| d1  |  d2   | d3  |
-| d1  |  d2   | d3  |
-| === |  ===  | === |
-| d-4 |  d-5  | d-6 |
-```
-
-A row where every cell contains only `===` (three or more equals, with optional extra `=` and whitespace) is treated as a **footer divider**. That row is removed from the output and all following rows are rendered inside `<tfoot>`.
-
-**Individual cell alignment:**
-
-Table cells can be aligned individually using colons, similar to Jekyll Spaceship:
-
-```markdown
-| Header | Header | Header |
-| --- | --- | --- |
-| :Left | Center: | :Center: |
-| Right: | Normal | :Left |
-```
-
-- `:Text` or `: Text` - Left align (leading colon)
-- `Text:` or `Text :` - Right align (trailing colon)
-- `:Text:` or `: Text :` - Center align (both colons)
-
-The colons are removed from the output, and the alignment is applied via CSS `text-align` styles. Escaped colons (`\:`) are not treated as alignment markers.
-
-**Combined row and column spans:**
-
-You can mix rowspans and colspans in the same table to create more complex layouts:
-
-```markdown
-[Employee Performance Q4]
-| Department  | Employee | Q1-Q2 Average | Q3     | Q4  | Overall |
-| ----------- | -------- | ------------- | ------ | --- | ------- |
-| Engineering | Alice    | 93.5          | 94     | 96  | 94.25   |
-| ^^          | Bob      | 89.0          | 87     | 91  | 89.00   |
-| Marketing   | Charlie  | 92.0          | Absent |     | 92.00   |
-| Sales       | Diana    | 87.5          | 88     | 90  | 88.50   |
-| ^^          | Eve      | 93.0          | 95     | 93  | 93.50   |
-{: .performance-table #q4-results}
-```
-
-Here `^^` creates rowspans for the `Department` column, while empty cells in the “Absent” row allow the “Q4” value to span visually.
-
-**Table captions:**
-```markdown
-[Table Caption]
-
-| A   | B   |
-| --- | --- |
-| C   | D   |
-```
-
-Captions can appear **before or after** a table. They must be contiguous with the table (no other content between them), but a blank line is allowed:
-
-```markdown
-| A   | B   |
-| --- | --- |
-| C   | D   |
-
-[Caption after table]
-```
-
-In addition, Apex supports **Pandoc-style captions**:
-
-```markdown
-| A   | B   |
-| --- | --- |
-| C   | D   |
-
-Table: Caption after table
-```
-
-Pandoc-style `Table: Caption` lines are normalized to `[Caption]` before parsing, so they work with the same caption rendering as MultiMarkdown captions.
-
-Apex also supports **Pandoc table_attributes extension** using the `: Caption` syntax:
-
-```markdown
-| Key | Value |
-| --- | :---: |
-| one |   1   |
-| two |   2   |
-
-: Key value table {#table-id .testing key="value"}
-```
-
-The `: Caption` format (with optional IAL attributes) is recognized when it appears immediately before or after a table. IAL attributes in the caption are extracted and applied to the table element itself. This supports both Kramdown-style IALs (`{: #id .class}`) and Pandoc-style IALs without the colon (`{#id .class}`).
-
-**Note:** The `: Caption` syntax only works when adjacent to a table to avoid conflicts with definition list syntax. If a line starting with `:` is not next to a table, it will be processed as a definition list item.
-
-**Caption position:** By default, captions appear **below** the table. Use the `--captions above` option to place captions above the table instead. The `--captions below` option (or default) places them below. See [Command Line Options](Command-Line-Options) for details.
+For detailed documentation of all advanced table features including rowspan, colspan, per-cell alignment, captions, IALs, and other advanced syntax, see [Tables](Tables).
 
 ## Footnotes
 

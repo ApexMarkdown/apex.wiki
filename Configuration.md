@@ -215,6 +215,7 @@ Boolean keys accept any of the following values (case-insensitive):
 - `wikilinks` – Enable wiki link syntax (`[[Page]]`)
 - `includes` – Enable file inclusion
 - `relaxed-tables` – Enable relaxed table parsing
+- `per-cell-alignment` – Enable per-cell alignment markers (colons at start/end of cells)
 - `alpha-lists` – Enable alphabetic list markers
 - `mixed-lists` – Allow mixing list marker types at the same level
 - `sup-sub` – Enable MultiMarkdown-style superscript/subscript
