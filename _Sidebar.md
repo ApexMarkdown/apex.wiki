@@ -14,6 +14,7 @@
 - **[Integrating with Pandoc](Pandoc-Integration)** - Use Apex with Pandoc for DOCX, PDF, and more
 - **[Header IDs](Header-IDs)** - How header IDs are generated
 - **[C API](C-API)** - Programmatic API documentation
+- **[Writing Tests](Writing-Tests)** - How to add tests for new features
 - **[Xcode Integration](Xcode-Integration)** - Using Apex in Xcode projects
 - **[Examples](Examples)** - Practical usage examples
 - **[Plugins](Plugins)** - Plugin system, examples, and recipes

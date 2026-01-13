@@ -132,19 +132,82 @@ apex document.md --standalone
 
 ### `--style FILE`, `--css FILE`
 
-Link to a CSS file in the document head. Requires `--standalone`. `--css` is an alias for `--style`. Overrides CSS metadata if present.
+Link to CSS file(s) in the document head. Requires `--standalone`. `--css` is an alias for `--style`. Overrides CSS metadata if present.
 
-```bash
+**Multiple stylesheets:**
+
+- Can be used multiple times: `--css style.css --css syntax.css`
+- Or use comma-separated list: `--css style.css,syntax.css`
+- Each stylesheet creates its own `<link>` tag
+
 apex document.md --standalone --style styles.css
 apex document.md --standalone --css styles.css
-```
+apex document.md --standalone --css style.css --css syntax.css
+apex document.md --standalone --css style.css,syntax.css
+
 
 ### `--embed-css`
 
-Embed the CSS file contents into a `<style>` tag in the document head instead of using a `<link rel="stylesheet">` tag. Intended to be used together with `--css`.
+Embed the CSS file contents into `<style>` tags in the document head instead of using `<link rel="stylesheet">` tags. When used with multiple stylesheets, all specified stylesheets are embedded as separate `<style>` blocks. Intended to be used together with `--css`.
 
 ```bash
 apex document.md --standalone --css styles.css --embed-css
+apex document.md --standalone --css style.css --css syntax.css --embed-css
+```
+
+### `--code-highlight TOOL`
+
+Use external tool for syntax highlighting of code blocks. Code blocks are sent to the external tool with their language specifier (if present) or with auto-detection enabled. The highlighted HTML output replaces the original code block in the document.
+
+**Supported tools:**
+
+- `pygments` (or `p`, `pyg`) - Python-based syntax highlighter
+- `skylighting` (or `s`, `sky`) - Haskell-based syntax highlighter
+
+**Behavior:**
+
+- Only fenced code blocks are highlighted (indented code blocks are not processed)
+- Language is extracted from the code block's language specifier
+- If no language is specified, the tool attempts auto-detection
+- When used with `--standalone`, GitHub-style syntax highlighting CSS is automatically embedded
+- The `<body>` tag receives a `code-highlighted` class when this option is used
+
+**Examples:**
+
+```
+# Use Pygments for syntax highlighting
+apex document.md --code-highlight pygments
+
+# Use Skylighting (abbreviation)
+apex document.md --code-highlight s
+
+# With standalone mode (includes automatic CSS)
+apex document.md --standalone --code-highlight pygments
+
+# Combine with multiple stylesheets
+apex document.md --standalone --code-highlight pygments --css style.css --css syntax.css
+```
+
+**Note:** The external tool must be installed and available in your PATH. If the tool is not found, Apex will print a warning and code blocks will not be highlighted.
+
+### `--code-line-numbers`
+
+Include line numbers in syntax-highlighted code blocks. Requires `--code-highlight`.
+
+**Behavior:**
+
+- With Pygments: Adds `linenos=1` option to generate numbered lines
+- With Skylighting: Adds `-n` flag to generate numbered lines
+- Line numbers are included in the HTML output from the external tool
+
+**Examples:**
+
+```
+# Syntax highlighting with line numbers
+apex document.md --code-highlight pygments --code-line-numbers
+
+# Standalone with line numbers
+apex document.md --standalone --code-highlight skylighting --code-line-numbers
 ```
 
 ### `--script VALUE`

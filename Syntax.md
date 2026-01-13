@@ -235,6 +235,29 @@ def hello():
         print("Hello, World!")
 ```
 
+**Syntax highlighting:**
+
+Apex supports external syntax highlighting via the `--code-highlight` flag. When enabled, fenced code blocks are processed by external tools (Pygments or Skylighting) to produce colorized HTML output.
+
+**Usage:**
+
+```sh
+apex document.md --code-highlight pygments
+apex document.md --code-highlight skylighting
+```
+
+**Features:**
+
+- Language-aware highlighting based on code block language specifiers
+- Auto-detection when no language is specified
+- Line numbers support with `--code-line-numbers` flag
+- Automatic CSS inclusion in standalone mode (GitHub-style theme)
+- Supports both Pygments and Skylighting class names
+
+When processed with `--code-highlight pygments`, the code block is sent to Pygments (`pygmentize`) and replaced with highlighted HTML containing syntax classes. `--code-highlight skylighting` uses `skylighting` instead.
+
+**Note:** Only fenced code blocks (with triple backticks) are highlighted. Indented code blocks are not processed by external highlighters.
+
 ### Blockquotes
 
 ```markdown
