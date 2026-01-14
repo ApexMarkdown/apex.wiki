@@ -74,6 +74,11 @@ indices: true
 group-index-by-letter: true
 bibliography: references.bib
 csl: apa.csl
+
+# Syntax highlighting (optional)
+code-highlight: pygments
+code-line-numbers: true
+highlight-language-only: true
 ---
 ```
 
@@ -239,6 +244,18 @@ Boolean keys accept any of the following values (case-insensitive):
 - `standalone` – Generate a full HTML document (`<html>`, `<head>`, `<body>`)
 - `hardbreaks` – Treat newlines as `<br>`
 - `plugins` – Enable plugin processing for this document (see [Plugins](Plugins))
+- `code-line-numbers` – Include line numbers in syntax-highlighted code blocks
+- `highlight-language-only` – Only highlight code blocks that have a language specified
+- `widont` – Prevent short widows in headings by inserting non-breaking spaces between trailing words
+- `code-is-poetry` – Treat code blocks without a language as poetry (adds `poetry` class, implies `highlight-language-only`)
+- `markdown-in-html` – Enable markdown processing inside HTML blocks with markdown attributes
+- `random-footnote-ids` – Use hash-based footnote IDs to avoid collisions when combining documents
+- `hashtags` – Convert `#tags` into span-wrapped hashtags
+- `style-hashtags` – Use `mkstyledtag` class instead of `mkhashtag` for hashtags
+- `proofreader` – Treat `==highlight==` and `~~delete~~` as CriticMarkup syntax
+- `hr-page-break` – Replace `<hr>` elements with Marked-style page break divs
+- `title-from-h1` – Use the first H1 as document title when none is specified
+- `page-break-before-footnotes` – Insert a page break before the footnotes section
 
 ### String options
 
@@ -262,6 +279,8 @@ String keys take a free-form string value (sometimes with a constrained set of o
   - BCP 47 or similar language tag (e.g. `en`, `en-US`, `fr`); sets the HTML `lang` attribute
 - `quoteslanguage` / `Quotes Language`
   - Human-readable language name used for quote styling (e.g. `english`, `french`, `german`)
+- `code-highlight`
+  - External syntax highlighting tool: `pygments` (or `p`/`pyg`), `skylighting` (or `s`/`sky`), or `false`/`none` to disable
 
 You can also use arbitrary keys for your own templates and transforms; Apex simply passes them through to the metadata system so they can be referenced via `[%key]` and `[%key:transform]`.
 

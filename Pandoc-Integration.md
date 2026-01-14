@@ -187,6 +187,20 @@ The same pattern works for many other Pandoc targets:
     | pandoc -f html -t epub -o output.epub
   ```
 
+---
+
+## Preprocessing with md-fixup
+
+For a complete pipeline, you can preprocess your Markdown with [md-fixup](https://github.com/ttscoff/md-fixup) before passing it to Apex:
+
+```bash
+md-fixup input.md | apex --standalone | pandoc -f html -t docx -o output.docx
+```
+
+md-fixup can fix common Markdown issues and apply search-and-replace transformations before Apex processes the document. See [Usage](Usage#preprocessing-with-md-fixup) for more details.
+
+---
+
 By combining Apex and Pandoc, you can keep Apex focused on Markdown parsing and HTML generation while Pandoc handles the heavy lifting for complex document formats.
 
 

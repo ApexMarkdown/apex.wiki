@@ -190,6 +190,18 @@ apex document.md --standalone --code-highlight pygments --css style.css --css sy
 
 **Note:** The external tool must be installed and available in your PATH. If the tool is not found, Apex will print a warning and code blocks will not be highlighted.
 
+**Configuration:**
+
+Syntax highlighting can also be configured via metadata in `config.yml`, `--meta-file`, or document front matter:
+
+```yaml
+---
+code-highlight: pygments
+code-line-numbers: true
+highlight-language-only: true
+---
+```
+
 ### `--code-line-numbers`
 
 Include line numbers in syntax-highlighted code blocks. Requires `--code-highlight`.
@@ -208,6 +220,54 @@ apex document.md --code-highlight pygments --code-line-numbers
 
 # Standalone with line numbers
 apex document.md --standalone --code-highlight skylighting --code-line-numbers
+```
+
+### `--highlight-language-only`
+
+Only apply syntax highlighting to code blocks that have a language specified. Requires `--code-highlight`.
+
+**Behavior:**
+
+- Code blocks with a language (e.g., ` ```python ` or with IAL) are highlighted
+- Code blocks without a language are left as plain `<pre><code>` blocks
+- Useful when you want syntax highlighting for code examples but want to preserve plain text blocks
+
+**Examples:**
+
+```
+# Only highlight code blocks with a language
+apex document.md --code-highlight pygments --highlight-language-only
+
+# Combine with line numbers
+apex document.md --code-highlight skylighting --code-line-numbers --highlight-language-only
+```
+
+**Input:**
+````markdown
+```python
+def hello():
+    print("Hello!")
+```
+
+```
+This is a plain code block without a language.
+It will not be highlighted.
+```
+````
+
+**Output with `--highlight-language-only`:**
+- The Python block is syntax-highlighted
+- The plain block remains as a simple `<pre><code>` element
+
+**Configuration:**
+
+This option can also be set via metadata:
+
+```yaml
+---
+code-highlight: pygments
+highlight-language-only: true
+---
 ```
 
 ### `--script VALUE`
@@ -847,10 +907,12 @@ Most command-line options can be controlled via document metadata, allowing diff
 - `link-citations`, `show-tooltips`, `suppress-bibliography`, `suppress-index`
 - `group-index-by-letter`, `obfuscate-emails`, `pretty`, `standalone`, `hardbreaks`
 - `plugins` (see [Plugins](Plugins) for details on per-document plugin control)
+- `code-line-numbers`, `highlight-language-only` (for syntax highlighting)
 
 **Supported string options:**
 - `bibliography`, `csl`, `title`, `style` (or `css`), `id-format`, `base-dir`, `mode`
 - `language`, `quoteslanguage` (or `Quotes Language`), for locale and quote-style control
+- `code-highlight` (values: `pygments`/`p`/`pyg`, `skylighting`/`s`/`sky`, or `false`/`none`)
 
 **Example YAML front matter:**
 ```yaml
@@ -1059,6 +1121,393 @@ Treat newlines as hard breaks (GFM style). Newlines become `<br>` tags.
 
 ```bash
 apex document.md --hardbreaks
+```
+
+### `--widont`
+
+Prevent short widows in headings by inserting non-breaking spaces (`&nbsp;`) between trailing words when their combined length (including spaces) is 10 characters or less. Applies to h1-h6 headings.
+
+**Behavior:**
+- Works backwards from the end of heading text
+- Combines trailing words until total length exceeds 10 characters
+- Replaces spaces with `&nbsp;` between those words
+- Preserves HTML tags within headings
+
+**Examples:**
+```bash
+# Enable widont for headings
+apex document.md --widont
+```
+
+**Input:**
+```markdown
+# woe is me
+# hello world
+# introduction to the topic
+```
+
+**Output with `--widont`:**
+```html
+<h1>woe&nbsp;is&nbsp;me</h1>
+<h1>hello&nbsp;world</h1>
+<h1>introduction to&nbsp;the&nbsp;topic</h1>
+```
+
+The algorithm works backwards from the end of the heading, combining trailing words until the combined length (including spaces) exceeds 10 characters. This ensures that if the heading wraps, the trailing portion will be more than 10 characters, preventing a short widow. In the last example, "the topic" (9 characters) would create a short widow, so the algorithm includes "to" as well, making "to the topic" (12 characters), which becomes `to&nbsp;the&nbsp;topic`.
+
+**Configuration:**
+```yaml
+---
+widont: true
+---
+```
+
+### `--code-is-poetry`
+
+Treat code blocks without a language as poetry by adding the `poetry` class. Automatically enables `--highlight-language-only`.
+
+**Behavior:**
+- Applies to both fenced code blocks (```) and indented code blocks (4 spaces/tab)
+- Only affects code blocks that don't have a language specified
+- Adds `class="poetry"` to the `<code>` element
+- Automatically enables `--highlight-language-only` to prevent highlighting of unlanguaged blocks
+
+**Examples:**
+```bash
+# Treat unlanguaged code blocks as poetry
+apex document.md --code-is-poetry
+```
+
+**Input:**
+```markdown
+```
+This is a plain code block
+without a language.
+```
+
+```python
+def hello():
+    print("Hello!")
+```
+```
+
+**Output with `--code-is-poetry`:**
+```html
+<pre><code class="poetry">This is a plain code block
+without a language.
+</code></pre>
+
+<pre><code class="language-python">def hello():
+    print("Hello!")
+</code></pre>
+```
+
+**Configuration:**
+```yaml
+---
+code-is-poetry: true
+---
+```
+
+### `--markdown-in-html`, `--no-markdown-in-html`
+
+Enable or disable markdown processing inside HTML blocks with `markdown` attributes (e.g., `<div markdown="1">`).
+
+**Default behavior:**
+- **Enabled** in unified mode
+- **Disabled** in commonmark, gfm, mmd, kramdown modes
+
+**Behavior:**
+- When enabled, processes markdown content inside HTML elements with `markdown` attributes
+- For block-level HTML elements, blank lines inside are typically required for markdown parsing (maintains compatibility with other processors)
+- When disabled, markdown inside HTML blocks is not processed
+
+**Examples:**
+```bash
+# Enable markdown in HTML (unified mode default)
+apex document.md --markdown-in-html
+
+# Disable markdown in HTML
+apex document.md --no-markdown-in-html
+```
+
+**Input:**
+```markdown
+<div markdown="1">
+This is **bold** text.
+</div>
+```
+
+**Output with `--markdown-in-html`:**
+```html
+<div>
+<p>This is <strong>bold</strong> text.</p>
+</div>
+```
+
+**Output with `--no-markdown-in-html`:**
+```html
+<div markdown="1">
+This is **bold** text.
+</div>
+```
+
+**Configuration:**
+```yaml
+---
+markdown-in-html: true
+---
+```
+
+### `--random-footnote-ids`
+
+Use hash-based footnote IDs instead of sequential IDs to avoid collisions when combining multiple documents.
+
+**Behavior:**
+- Generates an 8-character hexadecimal hash from document content
+- Prefixes footnote IDs with the hash (e.g., `fn-a7b3c9d2-1`, `fnref-a7b3c9d2-1`)
+- Updates both `id` attributes and `href` attributes in footnote references
+- Different documents will have different hash prefixes, preventing ID collisions
+
+**Examples:**
+```bash
+# Use hash-based footnote IDs
+apex document.md --random-footnote-ids
+```
+
+**Output:**
+```html
+<p>See footnote<a href="#fn-a7b3c9d2-1" id="fnref-a7b3c9d2-1" class="footnote-ref">1</a>.</p>
+
+<section class="footnotes">
+<ol>
+<li id="fn-a7b3c9d2-1">Footnote content. <a href="#fnref-a7b3c9d2-1" class="footnote-backref">↩</a></li>
+</ol>
+</section>
+```
+
+**Configuration:**
+```yaml
+---
+random-footnote-ids: true
+---
+```
+
+### `--hashtags`
+
+Convert `#tags` into span-wrapped hashtags with the `mkhashtag` class.
+
+**Behavior:**
+- Matches `#` followed by alphanumeric characters
+- Skips hashtag processing inside code blocks (fenced and indented)
+- Skips hashtag processing inside HTML attributes
+- Wraps matched hashtags in `<span class="mkhashtag">#tag</span>`
+
+**Examples:**
+```bash
+# Enable hashtag processing
+apex document.md --hashtags
+```
+
+**Input:**
+```markdown
+This is a #hashtag in text.
+This is not: `#code` in code.
+```
+
+**Output with `--hashtags`:**
+```html
+<p>This is a <span class="mkhashtag">#hashtag</span> in text.</p>
+<p>This is not: <code>#code</code> in code.</p>
+```
+
+**Configuration:**
+```yaml
+---
+hashtags: true
+---
+```
+
+### `--style-hashtags`
+
+Use the `mkstyledtag` class instead of `mkhashtag` for hashtags. Requires `--hashtags`.
+
+**Behavior:**
+- Changes the class name from `mkhashtag` to `mkstyledtag`
+- Only has effect when `--hashtags` is also enabled
+
+**Examples:**
+```bash
+# Use styled hashtag class
+apex document.md --hashtags --style-hashtags
+```
+
+**Output:**
+```html
+<p>This is a <span class="mkstyledtag">#hashtag</span> in text.</p>
+```
+
+**Configuration:**
+```yaml
+---
+hashtags: true
+style-hashtags: true
+---
+```
+
+### `--proofreader`
+
+Treat `==highlight==` and `~~delete~~` as CriticMarkup highlight and deletion syntax. Automatically enables CriticMarkup processing.
+
+**Behavior:**
+- Converts `==text==` to `{==text==}` (CriticMarkup highlight)
+- Converts `~~text~~` to `{--text--}` (CriticMarkup deletion)
+- Automatically enables `enable_critic_markup` and sets `critic_mode` to 2 (markup mode)
+- Skips processing inside code blocks
+- This is a preprocessing step that runs before CriticMarkup processing
+
+**Examples:**
+```bash
+# Enable proofreader mode
+apex document.md --proofreader
+```
+
+**Input:**
+```markdown
+This is ==highlighted== text.
+This is ~~deleted~~ text.
+```
+
+**Output with `--proofreader`:**
+```html
+<p>This is <mark class="critic">highlighted</mark> text.</p>
+<p>This is <del class="critic">deleted</del> text.</p>
+```
+
+**Configuration:**
+```yaml
+---
+proofreader: true
+---
+```
+
+### `--hr-page-break`
+
+Replace `<hr>` elements with Marked-style page break divs.
+
+**Behavior:**
+- Finds all `<hr>` and `<hr />` tags in the HTML output
+- Replaces them with a specific div structure for page breaks
+- The replacement includes `class="mkpagebreak manualbreak"`, `title="Page break created from HR"`, `data-description="PAGE (HR)"`, and `style="page-break-after:always"`
+
+**Examples:**
+```bash
+# Replace HR with page breaks
+apex document.md --hr-page-break
+```
+
+**Input:**
+```markdown
+First section.
+
+---
+
+Second section.
+```
+
+**Output with `--hr-page-break`:**
+```html
+<p>First section.</p>
+
+<div class="mkpagebreak manualbreak" title="Page break created from HR" data-description="PAGE (HR)" style="page-break-after:always">
+<span style="display:none">&nbsp;</span></div>
+
+<p>Second section.</p>
+```
+
+**Configuration:**
+```yaml
+---
+hr-page-break: true
+---
+```
+
+### `--title-from-h1`
+
+Use the first H1 heading as the document title when no title is specified via `--title` or metadata. Requires `--standalone`.
+
+**Behavior:**
+- Extracts the text content from the first `<h1>` element in the rendered HTML
+- Strips HTML tags from the heading text
+- Uses this as the document title in standalone mode
+- Only applies when `document_title` is NULL or empty
+- The H1 heading itself remains in the document body
+
+**Examples:**
+```bash
+# Use first H1 as title
+apex document.md --standalone --title-from-h1
+```
+
+**Input:**
+```markdown
+# My Document Title
+
+Content here.
+```
+
+**Output with `--title-from-h1`:**
+```html
+<html>
+<head>
+<title>My Document Title</title>
+...
+</head>
+<body>
+<h1>My Document Title</h1>
+<p>Content here.</p>
+</body>
+</html>
+```
+
+**Configuration:**
+```yaml
+---
+title-from-h1: true
+standalone: true
+---
+```
+
+### `--page-break-before-footnotes`
+
+Insert a Marked-style page break before the footnotes section.
+
+**Behavior:**
+- Finds the `<section class="footnotes">` element
+- Inserts a page break div immediately before it
+- The page break includes `title="Page break created before footnotes"` and `data-description="PAGE (Footnotes)"`
+
+**Examples:**
+```bash
+# Insert page break before footnotes
+apex document.md --page-break-before-footnotes
+```
+
+**Output:**
+```html
+<div class="mkpagebreak manualbreak" title="Page break created before footnotes" data-description="PAGE (Footnotes)" style="page-break-after:always">
+<span style="display:none">&nbsp;</span></div>
+
+<section class="footnotes">
+...
+</section>
+```
+
+**Configuration:**
+```yaml
+---
+page-break-before-footnotes: true
+---
 ```
 
 ### `--[no-]sup-sub`

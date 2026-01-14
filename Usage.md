@@ -24,6 +24,16 @@ Or:
 echo "# Hello" | apex
 ```
 
+### Preprocessing with md-fixup
+
+For cleaning up Markdown before processing, you can pipe through [md-fixup](https://github.com/ttscoff/md-fixup):
+
+```bash
+md-fixup input.md | apex > output.html
+```
+
+md-fixup can fix common Markdown issues and apply search-and-replace transformations before Apex processes the document.
+
 ### Writing to a File
 
 ```bash
