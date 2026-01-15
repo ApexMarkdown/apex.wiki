@@ -573,6 +573,10 @@ Math is wrapped in spans with appropriate classes for MathJax or KaTeX.
 
 **Note:** Wiki links are **disabled by default** in all modes. Use `--wikilinks` to enable.
 
+Wiki links use double square brackets `[[...]]` to create links to other pages. They're converted to standard HTML `<a>` tags with URLs generated from the page name.
+
+### Syntax
+
 ```markdown
 [[Page Name]]                   # Link to page
 [[Page Name|Display Text]]      # Custom display text
@@ -580,10 +584,90 @@ Math is wrapped in spans with appropriate classes for MathJax or KaTeX.
 [[Page Name#Section|Display]]   # Custom display with section
 ```
 
-**Example:**
+### Conversion Process
+
+Wiki links are converted to HTML links through the following process:
+
+1. **Page name extraction**: The text between `[[` and `]]` is parsed
+2. **Display text**: If a pipe `|` is present, text after the pipe becomes the link text; otherwise, the page name is used
+3. **Section anchor**: If a hash `#` is present in the page name, it's extracted as a section anchor
+4. **URL generation**: The page name is converted to a URL based on configuration options:
+   - **Space handling**: Spaces in page names are converted according to `--wikilink-space` mode (default: `dash`)
+   - **Extension**: A file extension can be added via `--wikilink-extension` (default: none)
+
+### Space Handling Options
+
+The `--wikilink-space` option controls how spaces in page names are converted:
+
+- **`dash`** (default): Spaces become dashes
+  - `[[Home Page]]` → `href="Home-Page"`
+- **`none`**: Spaces are removed
+  - `[[Home Page]]` → `href="HomePage"`
+- **`underscore`**: Spaces become underscores
+  - `[[Home Page]]` → `href="Home_Page"`
+- **`space`**: Spaces are kept (URL-encoded as `%20`)
+  - `[[Home Page]]` → `href="Home%20Page"`
+
+### File Extensions
+
+The `--wikilink-extension` option adds a file extension to generated URLs:
+
+- `--wikilink-extension html` → `href="Page.html"`
+- `--wikilink-extension md` → `href="Page.md"`
+- The dot is added automatically if not provided
+
+### Examples
+
+**Basic usage:**
 ```bash
 apex document.md --wikilinks
 ```
+
+**Input:**
+```markdown
+See [[Main Page]] for details.
+Or visit [[Main Page|the main page]] with custom text.
+Link to [[Main Page#Introduction]] for a specific section.
+```
+
+**Output (default - dash mode, no extension):**
+```html
+<p>See <a href="Main-Page">Main Page</a> for details.</p>
+<p>Or visit <a href="Main-Page">the main page</a> with custom text.</p>
+<p>Link to <a href="Main-Page#Introduction">Main Page</a> for a specific section.</p>
+```
+
+**With extension and space mode:**
+```bash
+apex document.md --wikilinks --wikilink-space dash --wikilink-extension html
+```
+
+**Input:**
+```markdown
+See [[Home Page]] for details.
+```
+
+**Output:**
+```html
+<p>See <a href="Home-Page.html">Home Page</a> for details.</p>
+```
+
+**With underscore mode:**
+```bash
+apex document.md --wikilinks --wikilink-space underscore
+```
+
+**Input:**
+```markdown
+See [[User Guide]] for help.
+```
+
+**Output:**
+```html
+<p>See <a href="User_Guide">User Guide</a> for help.</p>
+```
+
+For complete option details, see [Command Line Options](Command-Line-Options#--wikilinks).
 
 ## Critic Markup
 
