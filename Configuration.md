@@ -15,16 +15,21 @@ This page covers:
 
 ## Configuration sources
 
-Apex can read configuration from three main places:
+Apex can read configuration from four main places:
 
 1. **Global configuration file**
    - `$XDG_CONFIG_HOME/apex/config.yml` when `XDG_CONFIG_HOME` is set
    - `~/.config/apex/config.yml` when `XDG_CONFIG_HOME` is not set
-   - Loaded **automatically** when present if you do **not** pass `--meta-file`
-2. **External metadata files**
+2. **Project configuration file**
+   - `.apex/config.yml` in your project
+   - Searched in this order:
+     - Current working directory: `./.apex/config.yml`
+     - `--base-dir DIR`: `DIR/.apex/config.yml`
+     - Git repository root (when inside a work tree): `<git-root>/.apex/config.yml`
+3. **External metadata files**
    - Any file you pass explicitly with `--meta-file FILE`
    - Shared configuration for multiple documents
-3. **Per-document metadata**
+4. **Per-document metadata**
    - YAML, MultiMarkdown, or Pandoc-style metadata at the top of the document
    - Used for settings that are specific to a single document
 
@@ -34,14 +39,14 @@ On top of all of these, you can always pass **command-line flags** such as `--mo
 
 ## Global config file: `config.yml`
 
-When you run `apex` **without** an explicit `--meta-file`, Apex will check for a global configuration file named `config.yml` in an XDG-aware location:
+When you run `apex`, Apex will check for a global configuration file named `config.yml` in an XDG-aware location:
 
 - If `$XDG_CONFIG_HOME` is set:
   - `$XDG_CONFIG_HOME/apex/config.yml`
 - Otherwise:
   - `~/.config/apex/config.yml`
 
-If the file exists, Apex loads it **as if you had passed it via `--meta-file`**, and merges its metadata with the document and any `--meta` command-line metadata using the normal precedence rules (see below).
+If the file exists, Apex loads it and merges its metadata with any project config, explicit `--meta-file`, document metadata, and `--meta` command-line metadata using the normal precedence rules (see below).
 
 This makes `config.yml` ideal for defining **project‑agnostic defaults**, such as:
 
@@ -92,9 +97,21 @@ will automatically use your global defaults. You can then override any of them w
 
 ---
 
+## Project config file: `.apex/config.yml`
+
+For **project-level defaults**, you can add a `.apex/config.yml` file to your project. Apex will look for the first existing file in this order:
+
+1. `./.apex/config.yml` (current working directory)
+2. `BASE/.apex/config.yml` when you pass `--base-dir BASE`
+3. `<git-root>/.apex/config.yml` when the current directory is inside a Git work tree
+
+If found, Apex merges the project config **on top of** the global config, so project keys override global ones while still inheriting unspecified global defaults.
+
+---
+
 ## Reusable config files with `--meta-file`
 
-For **project-specific** or **task-specific** configurations, use `--meta-file` to point to a reusable metadata file:
+For additional **project-specific** or **task-specific** configurations, use `--meta-file` to point to a reusable metadata file:
 
 ```bash
 apex document.md --meta-file project-defaults.yml
@@ -128,7 +145,7 @@ apex chapter2.md --meta-file project-defaults.yml
 apex appendix.md --meta-file project-defaults.yml
 ```
 
-If a global `config.yml` is also present, the **explicit** `--meta-file` still participates as the "file metadata" layer; precedence is determined by the rules below.
+If global and/or project config files are also present, the **explicit** `--meta-file` is merged on top of them; overall precedence is determined by the rules below.
 
 ---
 
@@ -183,7 +200,8 @@ Apex normalizes keys (case-insensitive, ignores spaces and dashes), so `Quotes L
 When Apex builds the final configuration for a run, it merges all sources in this order:
 
 1. **File metadata** (lowest precedence)
-   - Global `config.yml` if present and no explicit `--meta-file` was given
+   - Global `config.yml` (if present)
+   - Project `.apex/config.yml` (if present)
    - Any metadata file provided via `--meta-file`
 2. **Document metadata**
    - YAML/MultiMarkdown/Pandoc metadata inside the document

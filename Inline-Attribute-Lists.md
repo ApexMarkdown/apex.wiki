@@ -216,6 +216,73 @@ Output:
 <p><img src="photo.jpg" alt="Image with title" title="Photo Title" alt="Photo description" /></p>
 ```
 
+### MultiMarkdown-style image attributes
+
+In **MultiMarkdown** and **unified** modes, Apex also understands
+MultiMarkdown-style attributes on images, both inline and reference-style.
+These attributes are parsed before the Markdown is sent to the core parser and
+are applied to the resulting `<img>` element in the same way as IALs.
+
+#### Inline images
+
+You can place attributes directly inside the image parentheses:
+
+```markdown
+![Inline no title](/images/test-inline-1.jpg width=200)
+
+![Inline with title](/images/test-inline-2.jpg "Falafel" width=300)
+
+![Inline percent](/images/test-inline-3.jpg width=50%)
+
+![Inline classes](/images/test-inline-4.jpg "Caption" class=center shadow width=250 height=60%)
+```
+
+Produces HTML equivalent to:
+
+```html
+<img src="/images/test-inline-1.jpg" alt="Inline no title" width="200">
+<img src="/images/test-inline-2.jpg" alt="Inline with title" title="Falafel" width="300">
+<img src="/images/test-inline-3.jpg" alt="Inline percent" style="width: 50%">
+<img src="/images/test-inline-4.jpg" alt="Inline classes" class="center shadow" width="250" style="height: 60%" title="Caption">
+```
+
+#### Reference-style images
+
+The same attribute syntax works on reference definitions:
+
+```markdown
+![Ref with attrs][ref-inline-1]
+
+[ref-inline-1]: /images/test-ref-1.jpg width=200
+
+![Ref with title][ref-inline-2]
+
+[ref-inline-2]: /images/test-ref-2.jpg "Falafel" width=300
+
+![Ref percent][ref-inline-3]
+
+[ref-inline-3]: /images/test-ref-3.jpg width=50%
+
+![Ref classes][ref-inline-4]
+
+[ref-inline-4]: /images/test-ref-4.jpg "Caption" class=center shadow width=250 height=60%
+```
+
+Here Apex stores the attributes on the reference definition and applies them to
+every image that uses that reference.
+
+#### Width and height handling
+
+When MultiMarkdown-style attributes or IALs specify `width` or `height`, Apex
+normalizes them as follows (in all modes that support image attributes):
+
+- Percentages such as `width=50%` become `style="width: 50%"`.
+- Integer pixel values such as `width=300px` become `width="300"`.
+- Bare integers such as `width=300` become `width="300"`.
+- Other units (em, rem, vw, vh, etc.) are added to the `style` attribute
+  (for example `width=5em height=10rem` becomes
+  `style="width: 5em; height: 10rem"`).
+
 ### Emphasis and Strong
 
 ```markdown

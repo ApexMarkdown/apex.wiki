@@ -1804,6 +1804,60 @@ See [[Home Page]] for details.
 <p>See <a href="Home-Page.html">Home Page</a> for details.</p>
 ```
 
+### `--[no-]wikilink-sanitize`
+
+Sanitize wiki link URLs for cleaner, more compatible links.
+
+**Default:** Disabled
+
+**When enabled, sanitization performs:**
+- Removes apostrophes and quotation marks (`'`, `"`, `` ` ``, `´`, `'`, `'`, `"`, `"`)
+- Converts select Latin-1 characters to ASCII (e.g., `é` → `e`)
+- Converts uppercase to lowercase
+- Replaces non-ASCII and any non-alphanumeric ASCII characters with the space-mode character (except `/` and `.` which are preserved)
+- Removes duplicate space-mode characters
+- Removes leading and trailing space-mode characters
+
+**Examples:**
+```bash
+# Enable sanitization with dash mode
+apex document.md --wikilinks --wikilink-sanitize --wikilink-space dash
+
+# Disable sanitization
+apex document.md --wikilinks --no-wikilink-sanitize
+```
+
+**Input:**
+```markdown
+See [[O'Brien's Page]] for details.
+Check out [[Hello   World!!!]].
+Link to [[path/to/FILE.MD]].
+```
+
+**Output with `--wikilink-sanitize --wikilink-space dash`:**
+```html
+<p>See <a href="obriens-page">O'Brien's Page</a> for details.</p>
+<p>Check out <a href="hello-world">Hello   World!!!</a>.</p>
+<p>Link to <a href="path/to/file.md">path/to/FILE.MD</a>.</p>
+```
+
+**Output without sanitization:**
+```html
+<p>See <a href="O'Brien's-Page">O'Brien's Page</a> for details.</p>
+<p>Check out <a href="Hello---World!!!">Hello   World!!!</a>.</p>
+<p>Link to <a href="path/to/FILE.MD">path/to/FILE.MD</a>.</p>
+```
+
+**Note:** Sanitization preserves `/` (forward slashes) and `.` (periods) in paths, making it suitable for hierarchical wiki link structures while cleaning up special characters and ensuring lowercase URLs.
+
+**Configuration:**
+```yaml
+---
+wikilink-sanitize: true
+wikilink-space: dash
+---
+```
+
 ## Critic Markup Options
 
 ### `--accept`

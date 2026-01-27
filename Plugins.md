@@ -52,14 +52,23 @@ If you never set `plugins: true` or pass `--plugins`, Apex will not load or run 
 
 ## Where plugins live
 
-Plugins are discovered from **two locations**, in this order:
+Plugins are discovered from **project** and **user** locations, in this order:
 
-- **Project-local plugins**
-  - Directory: `.apex/plugins/` in the same project as your documents
+- **Project-local plugins (current directory)**
+  - Directory: `.apex/plugins/` under the **current working directory**.
   - Structure: **one subdirectory per plugin**, for example:
     - `.apex/plugins/kbd/plugin.yml`
     - `.apex/plugins/kbd/kbd_plugin.rb`
     - `.apex/plugins/emoji/plugin.yml`
+
+- **Project-local plugins (base directory)**
+  - If Apex knows a `base_directory` (from `--base-dir`, metadata, or the input file’s directory), it also looks in:
+    - `<base_directory>/.apex/plugins/`
+
+- **Project-local plugins (Git repository root)**
+  - If the current directory is inside a Git repository and `git rev-parse --show-toplevel` succeeds, Apex will also look in:
+    - `<git-top-level>/.apex/plugins/`
+  - This is only used when the Git top-level is a parent of (or equal to) the current directory.
 
 - **Global (user) plugins**
   - Directory (XDG-aware):
@@ -72,6 +81,46 @@ Plugins are discovered from **two locations**, in this order:
     - `~/.config/apex/plugins/emoji/plugin.yml`
 
 **Plugin IDs must be unique.** If a project plugin and a global plugin share the same `id`, the **project plugin wins** and the global one is ignored.
+
+---
+
+## Disabling a global plugin within a project (shadow/no-op)
+
+Sometimes you may want to **disable** a plugin that is installed globally, but only for a specific project. Apex’s lookup order makes this easy: you can **shadow** a global plugin with a **no-op project plugin** that has the same `id`.
+
+Key points:
+
+- **Project plugins are loaded before global plugins.**
+- If two plugins share the same `id`, the **first one wins** and the later one is ignored.
+- A plugin that has **no handler and no regex** is a **true no-op**: it is loaded, but never changes the text.
+
+To disable a global plugin called `emoji-span` just for one project:
+
+1. Create a project plugins directory:
+
+   ```text
+   .apex/
+     plugins/
+       emoji-span/
+         plugin.yml
+   ```
+
+2. Add a minimal **no-op** manifest that declares the same `id` and a phase, but no handler or pattern:
+
+   ```yaml
+   ---
+   id: emoji-span
+   phase: post_render   # or pre_parse, depending on the original plugin
+   # No handler.command, pattern, or replacement on purpose:
+   # this plugin will be loaded, but it does nothing.
+   ---
+   ```
+
+When you run Apex with plugins enabled in that project:
+
+- The project-local `emoji-span` plugin is discovered first.
+- Because a plugin with id `emoji-span` already exists, the **global** `emoji-span` plugin is **skipped**.
+- Since the project version has no handler or regex, it is effectively a **no-op**, which means the global plugin is **disabled for this project only**.
 
 ---
 
