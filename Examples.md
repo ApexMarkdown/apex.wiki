@@ -123,6 +123,49 @@ $$
 apex math.md --standalone --title "Math Examples"
 ```
 
+## Image Captions and Figures
+
+In unified and MultiMarkdown modes, Apex can automatically convert images with titles or alt text into semantic `<figure>` elements with `<figcaption>` captions. This is enabled by default via the `--image-captions` feature.
+
+**Input (`images.md`):**
+
+```markdown
+# Image Examples
+
+![Alt only](images/photo.png)
+
+![With title](images/figure.png "Figure caption")
+
+![](images/plain.png)
+```
+
+**Command (unified mode, default):**
+
+```bash
+apex images.md --standalone --title "Images" --pretty
+```
+
+**Output (simplified):**
+
+```html
+<h1>Image Examples</h1>
+<figure><img src="images/photo.png" alt="Alt only"><figcaption>Alt only</figcaption></figure>
+<figure><img src="images/figure.png" alt="With title" title="Figure caption"><figcaption>Figure caption</figcaption></figure>
+<img src="images/plain.png" alt="">
+```
+
+To **disable** automatic image captions in unified or MultiMarkdown mode:
+
+```bash
+apex images.md --mode unified --no-image-captions
+```
+
+To **enable** image captions in modes where they are off by default (e.g. GFM):
+
+```bash
+apex images.md --mode gfm --image-captions
+```
+
 ## MultiMarkdown Document
 
 Using metadata and variables:

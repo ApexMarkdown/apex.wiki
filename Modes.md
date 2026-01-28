@@ -39,6 +39,7 @@ Unified mode enables all features from all other modes. This is the default mode
 - ✅ Inline Attribute Lists (IAL), including fenced divs and bracketed spans
 - ✅ Relaxed tables (default)
 - ✅ GitHub Emoji / emoji autocorrect (`:emoji_name:`)
+- ✅ Image captions from Markdown image syntax (wrap images with title/alt in `<figure>`/`<figcaption>`)
 
 ### ID Format
 
@@ -95,6 +96,7 @@ MultiMarkdown compatibility mode.
 - ✅ Metadata variables (`[%key]`) - See [Metadata Transforms](Metadata-Transforms) for transform syntax
 - ✅ Abbreviations
 - ✅ File includes
+ - ✅ Image captions from Markdown image syntax (wrap images with title/alt in `<figure>`/`<figcaption>`)
 
 ### Disabled Features
 
@@ -162,23 +164,24 @@ Pure CommonMark specification compliance. No extensions.
 
 ## Feature Comparison Table
 
-| Feature          | Unified | GFM | MMD | Kramdown | CommonMark |
-| ---------------- | ------- | --- | --- | -------- | ---------- |
-| Tables           | ✅       | ✅   | ✅   | ✅        | ❌          |
-| Strikethrough    | ✅       | ✅   | ❌   | ❌        | ❌          |
-| Task Lists       | ✅       | ✅   | ❌   | ❌        | ❌          |
-| Footnotes        | ✅       | ❌   | ✅   | ✅        | ❌          |
-| Definition Lists | ✅       | ❌   | ✅   | ✅        | ❌          |
-| Smart Typography | ✅       | ❌   | ✅   | ✅        | ❌          |
-| Math             | ✅       | ❌   | ✅   | ✅        | ❌          |
-| Wiki Links       | ✅*      | ❌   | ❌   | ❌        | ❌          |
-| Critic Markup    | ✅       | ❌   | ❌   | ❌        | ❌          |
-| Callouts         | ✅       | ❌   | ❌   | ❌        | ❌          |
-| File Includes    | ✅       | ❌   | ✅   | ❌        | ❌          |
-| Metadata         | ✅       | ❌   | ✅   | ❌        | ❌          |
-| Abbreviations    | ✅       | ❌   | ✅   | ✅        | ❌          |
-| IAL              | ✅       | ❌   | ❌   | ✅        | ❌          |
-| Relaxed Tables   | ✅       | ❌   | ❌   | ✅        | ❌          |
+| Feature             | Unified | GFM | MMD | Kramdown | CommonMark |
+| ------------------- | ------- | --- | --- | -------- | ---------- |
+| Tables              | ✅       | ✅   | ✅   | ✅        | ❌          |
+| Strikethrough       | ✅       | ✅   | ❌   | ❌        | ❌          |
+| Task Lists          | ✅       | ✅   | ❌   | ❌        | ❌          |
+| Footnotes           | ✅       | ❌   | ✅   | ✅        | ❌          |
+| Definition Lists    | ✅       | ❌   | ✅   | ✅        | ❌          |
+| Smart Typography    | ✅       | ❌   | ✅   | ✅        | ❌          |
+| Math                | ✅       | ❌   | ✅   | ✅        | ❌          |
+| Wiki Links          | ✅*      | ❌   | ❌   | ❌        | ❌          |
+| Critic Markup       | ✅       | ❌   | ❌   | ❌        | ❌          |
+| Callouts            | ✅       | ❌   | ❌   | ❌        | ❌          |
+| File Includes       | ✅       | ❌   | ✅   | ❌        | ❌          |
+| Metadata            | ✅       | ❌   | ✅   | ❌        | ❌          |
+| Abbreviations       | ✅       | ❌   | ✅   | ✅        | ❌          |
+| IAL                 | ✅       | ❌   | ❌   | ✅        | ❌          |
+| Relaxed Tables      | ✅       | ❌   | ❌   | ✅        | ❌          |
+| Image Captions      | ✅       | ❌   | ✅   | ❌        | ❌          |
 
 \* Wiki links are available in unified mode but **disabled by default**. Use `--wikilinks` to enable.
 

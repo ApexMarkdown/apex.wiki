@@ -161,6 +161,33 @@ Link and image titles can use single quotes, double quotes, or parentheses. This
 ![Alt with title](image.png "Image title")
 ```
 
+In **unified** and **MultiMarkdown** modes, Apex can automatically turn images with captions into semantic `<figure>` elements when **image captions are enabled** (the default in these modes):
+
+- If an image has a **title**, that becomes the caption text.
+- If there is no title but there is **alt text**, the alt text becomes the caption.
+- If both title and alt text are empty or missing, the image is left as a plain `<img>` tag.
+
+**Example (unified / MultiMarkdown with image captions enabled):**
+
+Input:
+```markdown
+![Alt only](photo.png)
+![With title](figure.png "Figure caption")
+![](plain.png)
+```
+
+Output:
+```html
+<figure><img src="photo.png" alt="Alt only"><figcaption>Alt only</figcaption></figure>
+<figure><img src="figure.png" alt="With title" title="Figure caption"><figcaption>Figure caption</figcaption></figure>
+<img src="plain.png" alt="">
+```
+
+To **disable** this behavior (for example, if you want to style images yourself), use:
+
+- CLI: `--no-image-captions` (unified / MultiMarkdown), or `--image-captions` in other modes to opt in.
+- Metadata: `image-captions: false` (or `image_captions: false`) in YAML/MMD metadata.
+
 **Image titles with different quote styles (MMD 6):**
 ```markdown
 ![Image](image.png "Double quote title")
@@ -671,7 +698,7 @@ For complete option details, see [Command Line Options](Command-Line-Options#--w
 
 ## Critic Markup
 
-Track changes and annotations:
+Track changes and annotations. Apex supports the standard CriticMarkup forms, and also provides a simple `++insert++` shorthand for HTML `<ins>` tags (see below).
 
 ```markdown
 {++addition++}              # Added text
@@ -680,6 +707,15 @@ Track changes and annotations:
 {==highlighted==}           # Highlighted text
 {>>comment text<<}         # Comment/annotation
 ```
+
+In addition to the curly-brace CriticMarkup form for insertions, you can use a plain `++insert++` shorthand:
+
+```markdown
++insert++                   # Renders as <ins>insert</ins>
+This is ++important++ text. # Inline insertion
+```
+
+> Note: `++insert++` is a convenience syntax for `<ins>…</ins>` and is independent of CriticMarkup’s `{++...++}` form.
 
 See [Command Line Options](Command-Line-Options) for `--accept` and `--reject` modes.
 

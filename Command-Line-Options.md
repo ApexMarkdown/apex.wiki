@@ -715,6 +715,45 @@ apex document.md --embed-images --base-dir /path/to/images
 <img src="data:image/png;base64,iVBORw0KGgo..." alt="Already Embedded">
 ```
 
+### `--[no-]image-captions`
+
+Automatically convert images with captions into semantic `<figure>` elements.
+
+**Behavior:**
+- When **enabled**, any image with a **title** or **alt text** is wrapped in a `<figure>` containing a `<figcaption>`:
+  - Caption text prefers the **image title** attribute if present.
+  - If there is no title, the caption falls back to the **alt text**.
+- Images **without** title and alt text are left as plain `<img>` tags (no `<figure>` or `<figcaption>`).
+- Only the caption **text** is taken from the attribute value; any HTML escaping (such as `&amp;`) is preserved as in the rendered HTML.
+
+**Defaults by mode:**
+- **Enabled** by default in **MultiMarkdown** (`--mode mmd` / `--mode multimarkdown`) and **unified** modes.
+- **Disabled** by default in **commonmark**, **gfm**, and **kramdown** modes.
+
+**Examples:**
+
+Input:
+```markdown
+![Alt only](images/photo.png)
+![With title](images/figure.png "Figure caption")
+![](images/plain.png)
+```
+
+Output (with image captions enabled in unified/MultiMarkdown modes):
+```html
+<figure><img src="images/photo.png" alt="Alt only"><figcaption>Alt only</figcaption></figure>
+<figure><img src="images/figure.png" alt="With title" title="Figure caption"><figcaption>Figure caption</figcaption></figure>
+<img src="images/plain.png" alt="">
+```
+
+**Controlling per document:**
+- CLI:
+  - Enable in any mode: `--image-captions`
+  - Disable in unified/MultiMarkdown: `--no-image-captions`
+- Metadata (YAML or MMD metadata):
+  - `image-captions: true` / `image-captions: false`
+  - or `image_captions: true` / `image_captions: false`
+
 ## Path Resolution
 
 ### `--base-dir DIR`
@@ -903,7 +942,7 @@ Most command-line options can be controlled via document metadata, allowing diff
 **Supported boolean options:**
 - `indices`, `wikilinks`, `includes`, `relaxed-tables`, `per-cell-alignment`, `alpha-lists`, `mixed-lists`
 - `sup-sub`, `autolink`, `transforms`, `unsafe`, `tables`, `footnotes`
-- `smart`, `math`, `ids`, `header-anchors`, `embed-images`
+- `smart`, `math`, `ids`, `header-anchors`, `embed-images`, `image-captions`
 - `link-citations`, `show-tooltips`, `suppress-bibliography`, `suppress-index`
 - `group-index-by-letter`, `obfuscate-emails`, `pretty`, `standalone`, `hardbreaks`
 - `plugins` (see [Plugins](Plugins) for details on per-document plugin control)
