@@ -715,7 +715,7 @@ apex document.md --embed-images --base-dir /path/to/images
 <img src="data:image/png;base64,iVBORw0KGgo..." alt="Already Embedded">
 ```
 
-### `--[no-]image-captions`
+i### `--[no-]image-captions`
 
 Automatically convert images with captions into semantic `<figure>` elements.
 
