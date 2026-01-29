@@ -166,6 +166,8 @@ You can also use the `<<` marker in a cell to force a colspan without using cons
 
 The `<<` marker creates a column span just like consecutive pipes, but allows you to maintain proper table alignment and add whitespace for readability in your source Markdown. Each `<<` marker in a cell indicates that cell is part of a colspan from the previous cell. In the example above, `D` spans 3 columns total (its own column plus the 2 columns containing `<<` markers).
 
+To include a **literal** `<<` in a table cell (without creating a colspan), escape the first `<` with a backslash: `\<<`. The backslash-plus-less-than is treated as an escaped `<`, so `\<<` is rendered as the two characters `<<` and does not trigger colspan behavior. For text plus literal `<<` (e.g. "raw <<"), use `raw \<<` so the cell is not treated as a colspan and the column is preserved.
+
 **Note:** Blank cells containing whitespace (like `|     |` or `|   |`) are rendered as empty cells, **not** as column spans. Only cells with no whitespace and no content between consecutive pipes (like `||` or `|||`) create column spans.
 
 ## Row Spans
