@@ -161,11 +161,15 @@ Link and image titles can use single quotes, double quotes, or parentheses. This
 ![Alt with title](image.png "Image title")
 ```
 
-In **unified** and **MultiMarkdown** modes, Apex can automatically turn images with captions into semantic `<figure>` elements when **image captions are enabled** (the default in these modes):
+### Image captions (figure / figcaption)
 
-- If an image has a **title**, that becomes the caption text.
-- If there is no title but there is **alt text**, the alt text becomes the caption.
-- If both title and alt text are empty or missing, the image is left as a plain `<img>` tag.
+In **unified** and **MultiMarkdown** modes, Apex can wrap images in semantic `<figure>` elements with `<figcaption>` when caption text is available. Caption text is chosen as follows:
+
+1. **`caption="TEXT"` attribute** (IAL) — If present, this is always used as the figcaption and the image is wrapped in `<figure>`, **even when image captions are otherwise disabled** (see below).
+2. **Title attribute** — If the image has a title (e.g. `"Image title"` in the link), that becomes the caption when image captions are enabled.
+3. **Alt text** — If there is no title, alt text is used as the caption when image captions are enabled (unless `--title-captions-only` is set).
+
+If both title and alt are empty and there is no `caption=""` attribute, the image is left as a plain `<img>` tag.
 
 **Example (unified / MultiMarkdown with image captions enabled):**
 
@@ -183,10 +187,32 @@ Output:
 <img src="plain.png" alt="">
 ```
 
-To **disable** this behavior (for example, if you want to style images yourself), use:
+**Explicit caption via IAL (`caption=""`):**
 
-- CLI: `--no-image-captions` (unified / MultiMarkdown), or `--image-captions` in other modes to opt in.
-- Metadata: `image-captions: false` (or `image_captions: false`) in YAML/MMD metadata.
+You can set the figcaption explicitly with the `caption` attribute in an inline attribute list. This **always** produces `<figure><figcaption>...</figcaption></figure>` for that image, regardless of the `--image-captions` flag. The `caption` attribute is not emitted on the final `<img>` tag (it is used only for the figcaption).
+
+```markdown
+![Screenshot](screen.png){caption="App window in dark mode"}
+![Logo](logo.png){#logo caption="Company logo"}
+```
+
+Output (even with `--no-image-captions`):
+```html
+<figure><img src="screen.png" alt="Screenshot"><figcaption>App window in dark mode</figcaption></figure>
+<figure><img id="logo" src="logo.png" alt="Logo"><figcaption>Company logo</figcaption></figure>
+```
+
+**Caption options:**
+
+| Option | Effect |
+|--------|--------|
+| `--image-captions` | Enable wrapping images with title/alt in `<figure>` and `<figcaption>` (default in unified/MMD). |
+| `--no-image-captions` | Disable automatic captions from title/alt. Images with `caption=""` in IAL still get figures. |
+| `--title-captions-only` | Only add captions for images that have a **title** attribute; ignore alt for captions. Implies `--image-captions`. You do not need to pass both. |
+| `--no-title-captions-only` | Use title or alt for captions (default). |
+
+- **CLI:** e.g. `--no-image-captions`, `--title-captions-only`
+- **Metadata:** `image-captions: true|false`, `title-captions-only: true|false` (or snake_case `title_captions_only`) in YAML/MMD metadata.
 
 **Image titles with different quote styles (MMD 6):**
 ```markdown
