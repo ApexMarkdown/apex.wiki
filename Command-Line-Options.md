@@ -715,7 +715,7 @@ apex document.md --embed-images --base-dir /path/to/images
 <img src="data:image/png;base64,iVBORw0KGgo..." alt="Already Embedded">
 ```
 
-i### `--[no-]image-captions`
+### `--[no-]image-captions`
 
 Automatically convert images with captions into semantic `<figure>` elements.
 
@@ -940,12 +940,13 @@ Most command-line options can be controlled via document metadata, allowing diff
 **Boolean options** accept `true`/`false`, `yes`/`no`, or `1`/`0` (case-insensitive, downcased). **String options** use the value directly.
 
 **Supported boolean options:**
-- `indices`, `wikilinks`, `includes`, `relaxed-tables`, `per-cell-alignment`, `alpha-lists`, `mixed-lists`
-- `sup-sub`, `autolink`, `transforms`, `unsafe`, `tables`, `footnotes`
+- `indices`, `wikilinks`, `wikilink-sanitize`, `includes`, `relaxed-tables`, `per-cell-alignment`, `alpha-lists`, `mixed-lists`
+- `sup-sub`, `strikethrough`, `autolink`, `transforms`, `unsafe`, `tables`, `footnotes`
 - `smart`, `math`, `ids`, `header-anchors`, `embed-images`, `image-captions`
 - `link-citations`, `show-tooltips`, `suppress-bibliography`, `suppress-index`
 - `group-index-by-letter`, `obfuscate-emails`, `pretty`, `standalone`, `hardbreaks`
 - `plugins` (see [Plugins](Plugins) for details on per-document plugin control)
+- `emoji-autocorrect`, `markdown-in-html`
 - `code-line-numbers`, `highlight-language-only` (for syntax highlighting)
 
 **Supported string options:**
@@ -1580,6 +1581,35 @@ Formula: E = mc^2      # Superscript
 Chemical: H~2~SO~4~    # Multiple subscripts within word
 ~h2o~                  # Underline (tildes at word boundaries)
 ```
+
+### `--[no-]strikethrough`
+
+Control GFM-style strikethrough processing (`~~text~~`).
+
+**Default behavior by mode:**
+- **Enabled** in: gfm, unified
+- **Disabled** in: commonmark, mmd, kramdown
+
+**Examples:**
+```bash
+# Enable strikethrough in CommonMark or other modes that don't have it by default
+apex document.md --mode commonmark --strikethrough
+
+# Disable strikethrough in GFM or unified mode
+apex document.md --mode gfm --no-strikethrough
+```
+
+**Input:**
+```markdown
+This is ~~strikethrough~~ text.
+```
+
+**Output with strikethrough enabled:**
+```html
+<p>This is <del>strikethrough</del> text.</p>
+```
+
+**Note:** When using `--proofreader`, `~~text~~` is converted to CriticMarkup deletion syntax (`{--text--}`) before strikethrough processing. The strikethrough flag controls GFM-style `~~...~~` processing only.
 
 ### `--[no-]divs`
 

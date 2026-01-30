@@ -53,6 +53,18 @@ __bold__
 ___bold italic___
 ```
 
+### Strikethrough
+
+GFM-style strikethrough uses paired tildes:
+
+```markdown
+~~strikethrough text~~
+```
+
+This renders as `<del>strikethrough text</del>` in HTML. Strikethrough is enabled by default in **GFM** and **unified** modes. In other modes, use `--strikethrough` to enable it, or `--no-strikethrough` to disable it in GFM or unified mode.
+
+**Note:** When using `--proofreader`, `~~text~~` is converted to CriticMarkup deletion syntax (`{--text--}`) before strikethrough processing.
+
 ### Superscript and Subscript
 
 MultiMarkdown-style superscript and subscript syntax:
