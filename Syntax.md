@@ -195,6 +195,35 @@ To **disable** this behavior (for example, if you want to style images yourself)
 ![Image](image.png (Parentheses title))
 ```
 
+**Retina / @2x images (srcset):**
+
+In **unified** and **MultiMarkdown** modes, you can add `@2x` to image attributes to generate a `srcset` for retina displays. The 2x variant is assumed to have the same path with `@2x` inserted before the file extension (e.g. `icon.png` → `icon@2x.png`).
+
+**Inline:**
+```markdown
+![Alt](img/icon.png @2x)
+![Alt](img/icon.png "title" @2x)
+![Alt](img/icon.png @2x "title")
+```
+
+**Reference-style:**
+```markdown
+![Logo][logo]
+
+[logo]: img/hero.png @2x
+```
+
+**With IAL:** You can also use `@2x` in an inline attribute list after the image:
+```markdown
+![Alt](img/icon.png){: @2x}
+![Alt](img/icon.png){: .hero-logo @2x}
+```
+
+Output includes both `src` and `srcset` so browsers can choose the appropriate resolution:
+```html
+<img src="img/icon.png" srcset="img/icon.png 1x, img/icon@2x.png 2x" alt="Alt">
+```
+
 **Reference-style links and images:**
 Reference-style links and images also support all three quote styles for titles:
 
