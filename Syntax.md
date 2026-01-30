@@ -266,6 +266,23 @@ Reference-style links and images also support all three quote styles for titles:
 [img3]: image.png (Image title)
 ```
 
+**Image attributes on reference definitions:**
+
+In **unified**, **MultiMarkdown**, and **Kramdown** modes, you can put attributes (e.g. `width=250 height=83` or `@2x`) after the URL in an image reference definition. A space after the URL separates the URL from the attributes; the URL is not encoded, so query parameters (e.g. `?size=250x83`) are preserved.
+
+```markdown
+![Logo][logo]
+
+[logo]: https://example.com/badge.png?size=250x83 width=250 height=83
+```
+
+These attributes are applied to every image that uses that reference, including images inside fenced divs (::: ... :::) and other markdown="1" regions.
+
+**URL handling (images and links):**
+
+- URLs that contain a protocol (e.g. `http://`, `https://`) are not URL-encoded by Apex. Query parameters and special characters (e.g. `?`, `&`, `=`) in such URLs are left as-is in the output.
+- In image syntax (inline or reference definition), a space after the URL starts the attribute list. So the URL is everything before the first space that is followed by an attribute (e.g. `key=value` or `@2x`). Use this to keep query strings intact while adding width, height, or other attributes.
+
 **Autolinks:**
 
 Apex can automatically convert URLs and email addresses into clickable links. Autolinking is enabled by default in **GFM**, **MultiMarkdown**, **Kramdown**, and **unified** modes. It is disabled by default in **CommonMark** mode.

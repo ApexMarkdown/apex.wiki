@@ -269,7 +269,22 @@ The same attribute syntax works on reference definitions:
 ```
 
 Here Apex stores the attributes on the reference definition and applies them to
-every image that uses that reference.
+every image that uses that reference, including images inside fenced divs
+(::: ... :::) and other HTML elements with markdown="1".
+
+#### URL handling and attributes
+
+In both inline and reference-style image syntax, a **space after the URL**
+separates the URL from attributes. The URL is everything before that space (or
+before the first `key=value` or `@2x`). URLs that contain a protocol
+(http://, https://) are not URL-encoded by Apex, so query parameters
+(e.g. `?size=250x83`) and ampersands in the URL are preserved in the output.
+You can safely use long or parameterized image URLs and add attributes
+after a space:
+
+```markdown
+[logo]: https://cdn.example.com/badge.png?size=250x83&amp;v=2 width=250 height=83
+```
 
 #### Width and height handling
 
