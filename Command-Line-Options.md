@@ -1096,12 +1096,12 @@ For complete documentation of citation syntax and bibliography features, see [Ci
 
 ### `--indices`
 
-Enable index processing with both mmark and TextIndex syntax support.
+Enable index processing with mmark, TextIndex, and Leanpub syntax support.
 
 **Default:** Enabled in MultiMarkdown and unified modes
 
 **Behavior:**
-- Enables both mmark syntax (`(!item)`, `(!item, subitem)`, `(!!item, subitem)`) and TextIndex syntax (`{^}`, `[term]{^}`)
+- Enables mmark syntax (`(!item)`, `(!item, subitem)`, `(!!item, subitem)`), TextIndex syntax (`{^}`, `[term]{^}`), and Leanpub syntax (`{i: term}`, `{i: "Main!sub"}`)
 - Index entries are collected during parsing
 - Index is automatically generated at the end of the document or at `<!--INDEX-->` marker
 - Entries are sorted alphabetically and can be grouped by first letter
@@ -1120,8 +1120,8 @@ And implementations (!Implementation).
 
 **Output:**
 ```html
-<p>This is about protocols <span class="index" id="idxref:0"></span>.</p>
-<p>And implementations <span class="index" id="idxref:1"></span>.</p>
+<p>This is about protocols <span class="index" id="idxref-0"></span>.</p>
+<p>And implementations <span class="index" id="idxref-1"></span>.</p>
 <h1 id="index-section">Index</h1>
 <div class="index">
 ...

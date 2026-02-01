@@ -640,6 +640,25 @@ This uses [key combinations]{^} for indexing.
 Term{^param1 param2}
 ```
 
+### Leanpub Index Syntax
+
+Leanpub (Markua) index syntax uses `{i: term}` to mark index entries. See the [Leanpub index documentation](https://help.leanpub.com/en/articles/6961502-how-to-create-an-index-in-a-leanpub-book).
+
+**Basic index entry:**
+```markdown
+Call me Ishmael{i: Ishmael}
+```
+
+**Entries under headings (hierarchical):**
+```markdown
+Niagara{i: "Niagara!cataract"} is a waterfall.
+```
+
+**Sort form:**
+```markdown
+Sabbath{i: "Sabbath, the"} afternoon.
+```
+
 ### Index Generation
 
 The index is automatically generated at the end of the document or at the `<!--INDEX-->` marker if present:

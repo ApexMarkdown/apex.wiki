@@ -9,7 +9,7 @@ Apex supports automatic index generation from index markers in your Markdown doc
 **Default behavior:** Indices are automatically enabled in MultiMarkdown and unified modes. In other modes, use the `--indices` flag to enable them.
 
 **Index features:**
-- Two syntaxes supported: mmark and TextIndex
+- Three syntaxes supported: mmark, TextIndex, and Leanpub
 - Automatic alphabetical sorting
 - Optional grouping by first letter
 - Hierarchical sub-items
@@ -93,6 +93,36 @@ We use [machine learning]{^ML} techniques.
 The API{^Application Programming Interface} provides access.
 ```
 
+### Leanpub Index Syntax
+
+Leanpub (Markua) index syntax uses `{i: term}` to mark index entries. See the [Leanpub index documentation](https://help.leanpub.com/en/articles/6961502-how-to-create-an-index-in-a-leanpub-book) for full details.
+
+**Basic index entry:**
+```markdown
+Call me Ishmael{i: Ishmael}
+```
+
+**Entries under headings (hierarchical):**
+```markdown
+Were Niagara{i: "Niagara!cataract"} but a cataract of sand{i: "Niagara!*sand*"}.
+```
+
+The `Main!sub` format places the sub-item under the main heading in the generated index. Formatting like `*italics*` and `**bold**` within the entry is stripped for the index display.
+
+**Sort form (for "Lastname, Firstname" or "something, the"):**
+```markdown
+Circumambulate the city of a dreamy Sabbath{i: "Sabbath, the"} afternoon.
+```
+
+**Examples:**
+```markdown
+Call me Ishmael{i: Ishmael}
+
+Niagara{i: "Niagara!cataract"} is a waterfall.
+
+Sabbath{i: "Sabbath, the"} afternoon.
+```
+
 ## Index Generation
 
 The index is automatically generated and placed in your document based on the following rules:
@@ -126,7 +156,7 @@ Enable index processing with both mmark and TextIndex syntax support.
 **Default:** Enabled in MultiMarkdown and unified modes
 
 **Behavior:**
-- Enables both mmark syntax (`(!item)`, `(!item, subitem)`, `(!!item, subitem)`) and TextIndex syntax (`{^}`, `[term]{^}`)
+- Enables mmark syntax (`(!item)`, `(!item, subitem)`, `(!!item, subitem)`), TextIndex syntax (`{^}`, `[term]{^}`), and Leanpub syntax (`{i: term}`, `{i: "Main!sub"}`)
 - Index entries are collected during parsing
 - Index is automatically generated at the end of the document or at `<!--INDEX-->` marker
 - Entries are sorted alphabetically and can be grouped by first letter
