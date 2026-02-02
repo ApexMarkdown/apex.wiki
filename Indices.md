@@ -133,7 +133,7 @@ By default, the index is generated at the **end of the document** after all cont
 
 ### Custom Placement
 
-You can control where the index appears using the `<!--INDEX-->` marker:
+You can control where the index appears using the `<!--INDEX-->` marker or Leanpub's `{index}` marker:
 
 ```markdown
 # Document
@@ -146,6 +146,8 @@ More content after the index.
 ```
 
 When the `<!--INDEX-->` marker is present, the index is inserted at that location instead of the end of the document.
+
+**Leanpub compatibility:** Apex also accepts `{index}` as a placement marker (as used in Leanpub/Markua). The literal `{index}` is replaced with `<!--INDEX-->` during preprocessing, so it is always removed from the output—either replaced by the generated index or left as an invisible HTML comment when the index is suppressed. This matches Leanpub’s behavior where the index is placed at the marker (Leanpub moves it to the very end of the book regardless; in Apex the index appears at the marker position).
 
 ## Command-Line Options
 
