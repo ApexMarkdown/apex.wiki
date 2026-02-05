@@ -13,6 +13,7 @@
 - **[Indices](Indices)** - Index generation with mmark and TextIndex syntax
 - **[Metadata Transforms](Metadata-Transforms)** - Transform metadata values with `[%key:transform]`
 - **[Integrating with Pandoc](Pandoc-Integration)** - Use Apex with Pandoc for DOCX, PDF, and more
+- **[Using Apex with Jekyll](Using-Apex-with-Jekyll)** - Use the apex-ruby gem as Jekyll’s Markdown converter (untested; feedback welcome)
 - **[Header IDs](Header-IDs)** - How header IDs are generated
 - **[C API](C-API)** - Programmatic API documentation
 - **[Writing Tests](Writing-Tests)** - How to add tests for new features
