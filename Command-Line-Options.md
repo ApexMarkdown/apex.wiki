@@ -343,6 +343,79 @@ Tables with captions get proper ARIA attributes:
 
 **Note:** This option enhances accessibility without changing the visual appearance of the HTML. It's particularly useful for documents that will be read by screen readers or other assistive technologies.
 
+## AST Filters
+
+AST filters operate on a Pandoc-style JSON representation of the document between parse and render. See [Filters](Filters) for the full protocol and examples.
+
+### `--filter NAME`
+
+Run a single AST filter from your user filters directory. Apex looks for an executable named *NAME* in:
+
+- `$XDG_CONFIG_HOME/apex/filters/NAME`, or
+- `~/.config/apex/filters/NAME` (on macOS/Linux when XDG is not set).
+
+*NAME* is the basename of the filter (e.g. `title`, `delink`). The filter must read a Pandoc JSON document from stdin and write a Pandoc JSON document to stdout.
+
+```bash
+apex --filter title input.md > output.html
+apex --filter delink --filter title input.md > output.html
+```
+
+### `--filters`
+
+Run **all executable files** in the user filters directory, in sorted filename order. Useful for a standard pipeline (e.g. `01-title`, `10-delink`). Directory filters run first if you also pass one or more `--filter` options.
+
+```bash
+apex --filters input.md > output.html
+```
+
+### `--lua-filter FILE`
+
+Run a Lua script as an AST filter. Apex invokes the system `lua` interpreter with *FILE*; the script receives a Pandoc JSON document on stdin and must write a (possibly transformed) Pandoc JSON document to stdout. No Pandoc Lua runtime is required, but the script needs a JSON library (e.g. **dkjson** via `luarocks install dkjson`). See [Filters](Filters#lua-filters) for requirements and a minimal example.
+
+```bash
+apex --lua-filter unwrap.lua input.md > output.html
+```
+
+### `--no-strict-filters`
+
+By default, if a filter exits with a non-zero status or produces invalid JSON, Apex aborts with an error. With `--no-strict-filters`, Apex logs a warning, skips the failing filter, and continues with the previous AST.
+
+```bash
+apex --no-strict-filters --filter optional-filter input.md > output.html
+```
+
+### `--list-filters`
+
+List installed filters (from your user filters directory) and available filters from the central [apex-filters](https://github.com/ApexMarkdown/apex-filters) directory. Shows filter IDs; available filters also show title, author, description, and homepage.
+
+```bash
+apex --list-filters
+```
+
+### `--install-filter ID-or-URL`
+
+Install an AST filter into your user filters directory. *ID-or-URL* can be:
+
+- A **filter ID** from the central apex-filters directory (e.g. `unwrap`, `uppercase`). Apex fetches the filter list and clones the matching repository into `~/.config/apex/filters/ID` (or `$XDG_CONFIG_HOME/apex/filters/ID`).
+- A **Git URL** (e.g. `https://github.com/user/apex-filter-example.git`) or **GitHub shorthand** (`user/apex-filter-example`). When installing from a URL, Apex may prompt for confirmation since the code is not verified.
+
+After installation, run the filter by name with `--filter ID`.
+
+```bash
+apex --install-filter unwrap
+apex --install-filter https://github.com/user/apex-filter-example.git
+apex --filter unwrap input.md > output.html
+```
+
+### `--uninstall-filter ID`
+
+Uninstall a filter by ID. Removes the filter (file or directory) from your user filters directory. Apex will prompt for confirmation before removing.
+
+```bash
+apex --uninstall-filter unwrap
+```
+
 ## Plugin Management
 
 ### `--plugins`, `--no-plugins`

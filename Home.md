@@ -22,6 +22,7 @@ Welcome to the Apex documentation wiki! Apex is a unified Markdown processor tha
 - **[Troubleshooting](Troubleshooting)** - Common issues and solutions
 - **[Credits](Credits)** - Acknowledgments and links to related projects
 - **[Plugins](Plugins)** - Plugin system, examples, and recipes
+- **[Filters](Filters)** - AST filters (Pandoc-style JSON), examples, and usage
 
 ## What is Apex?
 
