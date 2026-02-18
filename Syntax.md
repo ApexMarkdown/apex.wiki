@@ -262,6 +262,8 @@ Output includes both `src` and `srcset` so browsers can choose the appropriate r
 <img src="img/icon.png" srcset="img/icon.png 1x, img/icon@2x.png 2x" alt="Alt">
 ```
 
+**Multi-format images (WebP, AVIF, auto, video):** Apex supports additional attributes for modern image formats, automatic format discovery, and video URLs. See [Multi-Format Images](Multi-Format-Images) for full documentation.
+
 **Reference-style links and images:**
 Reference-style links and images also support all three quote styles for titles:
 
