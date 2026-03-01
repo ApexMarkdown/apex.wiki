@@ -8,6 +8,8 @@
 - **[Inline Attribute Lists](Inline-Attribute-Lists)** - IALs and ALDs guide with examples
 - **[Modes](Modes)** - Understanding processor modes
 - **[Command Line Options](Command-Line-Options)** - All CLI flags explained
+- **[Rendering Markdown in the Terminal](Rendering-Markdown-In-Terminal)** - Terminal output formats (`-t terminal`, `-t terminal256`), `--width`, `--theme`, and theming
+- **[Generating Man Pages](Generating-Man-Pages)** - Generate man pages from Markdown using `apex -t man`
 - **[Multi-file Documents](Multi-File-Documents)** - Combining multiple files with `--combine`, `--mmd-merge`, and includes
 - **[Citations](Citations)** - Citations and bibliography guide
 - **[Indices](Indices)** - Index generation with mmark and TextIndex syntax
