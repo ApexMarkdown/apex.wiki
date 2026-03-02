@@ -350,26 +350,39 @@ def hello():
 
 **Syntax highlighting:**
 
-Apex supports external syntax highlighting via the `--code-highlight` flag. When enabled, fenced code blocks are processed by external tools (Pygments or Skylighting) to produce colorized HTML output.
+Apex supports external syntax highlighting via the `--code-highlight` flag. When enabled, fenced code blocks are processed by external tools (Pygments, Skylighting, or Shiki) to produce colorized HTML or ANSI output.
 
 **Usage:**
 
 ```sh
 apex document.md --code-highlight pygments
 apex document.md --code-highlight skylighting
+apex document.md --code-highlight shiki
 ```
 
 **Features:**
 
 - Language-aware highlighting based on code block language specifiers
-- Auto-detection when no language is specified
-- Line numbers support with `--code-line-numbers` flag
+- Auto-detection when no language is specified (where supported)
+- Line numbers support with `--code-line-numbers` flag (Pygments and Skylighting)
 - Automatic CSS inclusion in standalone mode (GitHub-style theme)
-- Supports both Pygments and Skylighting class names
+- Terminal output can use external ANSI highlighters for code blocks
 
-When processed with `--code-highlight pygments`, the code block is sent to Pygments (`pygmentize`) and replaced with highlighted HTML containing syntax classes. `--code-highlight skylighting` uses `skylighting` instead.
+When processed with `--code-highlight pygments`, the code block is sent to Pygments (`pygmentize`) and replaced with highlighted HTML (or ANSI, in terminal modes) containing syntax classes and colors. `--code-highlight skylighting` uses `skylighting` for HTML or ANSI output. `--code-highlight shiki` uses the Shiki CLI (`@shikijs/cli`) to produce HTML or ANSI output depending on the selected `-t/--to` format.
 
-**Note:** Only fenced code blocks (with triple backticks) are highlighted. Indented code blocks are not processed by external highlighters.
+**Theming:**
+
+Use `--code-highlight-theme THEME` (or metadata `code-highlight-theme` / `code_highlight_theme`) to select a syntax highlighting theme:
+
+- With **Pygments**, `THEME` is a Pygments style name used in both HTML and terminal/terminal256 output.
+- With **Skylighting**, `THEME` is a Skylighting style name used in both HTML and ANSI terminal output.
+- With **Shiki**, `THEME` is a Shiki theme ID used in both HTML and ANSI output.
+
+Run `apex --list-themes` to see built-in themes for Pygments and Skylighting and a pointer to bundled Shiki themes.
+
+**Notes:**
+
+- Only fenced code blocks (with triple backticks) are highlighted. Indented code blocks are not processed by external highlighters.
 
 ### Blockquotes
 

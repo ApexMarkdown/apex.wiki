@@ -68,6 +68,48 @@ apex doc.md -t terminal --width 80
 apex doc.md -t terminal256 --width 72
 ```
 
+### `--code-highlight-theme THEME`
+
+When using an external syntax highlighter (via `--code-highlight`), you can control the highlighting theme with `--code-highlight-theme`. The same theme name is applied consistently to HTML and terminal output:
+
+- **Pygments**: maps to `style=THEME` for both HTML and terminal/terminal256 ANSI output
+- **Skylighting**: maps to `--style THEME` for both HTML and ANSI output
+- **Shiki**: maps to `--theme THEME` for both HTML and ANSI output
+
+For `-t terminal` / `-t terminal256`, Apex uses the highlighter's ANSI output when available, so your code blocks in the terminal use the selected theme's colors.
+
+```bash
+apex doc.md -t terminal --code-highlight pygments --code-highlight-theme monokai
+apex doc.md -t terminal256 --code-highlight shiki --code-highlight-theme github-dark
+```
+
+### `--list-themes`
+
+List available syntax highlighting themes for Pygments, Skylighting, and Shiki. The output is arranged in multiple columns that adapt to the current terminal width (up to four columns on wide screens).
+
+```bash
+apex --list-themes
+```
+
+Use this together with `--code-highlight-theme` to discover theme names that look good in your terminal.
+
+### `-p, --paginate`
+
+When using `-t terminal`, `-t cli`, or `-t terminal256`, `-p` / `--paginate` sends the rendered terminal output through a pager instead of writing directly to stdout.
+
+**Pager selection order:**
+
+- If `$APEX_PAGER` is set and non-empty, Apex uses its value as the pager
+- Otherwise, if `$PAGER` is set and non-empty, Apex uses that
+- Otherwise, Apex falls back to `less -R`
+
+Pagination is ignored when the output format is not a terminal format or when `-o/--output` is used to write to a file.
+
+```bash
+apex doc.md -t terminal --paginate
+APEX_PAGER="less -RFX" apex doc.md -t terminal256 -p
+```
+
 ## Configuration and metadata
 
 Terminal behavior can be set via document metadata or a config file (e.g. `--meta-file`), so you don’t have to pass flags every time.
@@ -80,8 +122,11 @@ Use a `terminal:` mapping in YAML front matter (or flattened keys in your metada
 
 | Key | Example | Description |
 |-----|---------|-------------|
-| **terminal.theme** or **terminal_theme** | `brett` | Default theme name for `-t terminal` / `-t terminal256`. |
+| **terminal.theme** or **terminal_theme** | `brett` | Default terminal theme name for `-t terminal` / `-t terminal256`. |
 | **terminal.width** or **terminal_width** | `80` | Default wrap width (positive integer). |
+| **code-highlight** or **code_highlight** | `pygments` | Default external syntax highlighter for code blocks (Pygments, Skylighting, Shiki, or abbreviations). |
+| **code-highlight-theme** or **code_highlight_theme** | `monokai` | Default syntax highlighting theme for both HTML and terminal output. |
+| **paginate** / **terminal.paginate** / **terminal_paginate** | `true` | Enable pagination by default for terminal/cli/terminal256 output. |
 
 **Example in document front matter:**
 
@@ -91,6 +136,9 @@ title: My Doc
 terminal:
   theme: brett
   width: 80
+paginate: true
+code-highlight: pygments
+code-highlight-theme: monokai
 ---
 ```
 
@@ -155,6 +203,39 @@ Color values can use names like **red**, **bright_blue**, **intense_red**, and 2
 - **Interactive reading:** `apex doc.md -t terminal | less -R`
 - **File manager preview (lf, yazi, etc.):** Use `-t terminal` or `-t terminal256` and `--width` set to your preview pane width (e.g. `--width 80`), or set `terminal.width` in metadata/config.
 - **Consistent look:** Create a `.theme` file and reference it with `--theme` or `terminal.theme` in metadata so all your terminal renders use the same colors and emphasis.
+
+## Replacing mdless and similar tools
+
+If you are used to tools like `mdless`, you can use Apex as a drop-in replacement and keep all of your preferred colors, width, and pagination settings in one place.
+
+One simple approach is to create a shell alias that always renders with terminal colors, pagination, wrapping, and syntax highlighting:
+
+```bash
+alias mdless='apex -t terminal256 --paginate --code-highlight pygments --code-highlight-theme monokai --width 60 --theme mdless'
+```
+
+You can then run:
+
+```bash
+mdless README.md
+```
+
+Most of these options can also be moved into config or metadata so the alias stays short:
+
+```yaml
+terminal:
+  theme: brett
+  width: 60
+paginate: true
+code-highlight: pygments
+code-highlight-theme: monokai
+```
+
+With this configuration, the alias can be as simple as:
+
+```bash
+alias mdless='apex -t terminal256'
+```
 
 ## See also
 

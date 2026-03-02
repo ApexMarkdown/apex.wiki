@@ -155,31 +155,79 @@ apex document.md --standalone --css styles.css --embed-css
 apex document.md --standalone --css style.css --css syntax.css --embed-css
 ```
 
+### `--width N`
+
+When using `-t terminal` or `-t terminal256`, hard-wrap ANSI-colored output at `N` visible columns. This is especially useful in file manager preview panes (such as `lf` or `yazi`) where Apex cannot detect the pane width automatically. ANSI escape sequences are preserved and are not counted toward the column limit. If not specified, Apex does not add extra wrapping and the terminal itself controls line wrapping.
+
+```bash
+apex document.md -t terminal --width 80
+```
+
+You can also set a default terminal width via configuration:
+
+```yaml
+terminal:
+  width: 80
+```
+
+### `-p, --paginate`
+
+When using `-t terminal`, `-t cli`, or `-t terminal256`, send the rendered terminal output through a pager instead of writing directly to stdout.
+
+**Pager selection order:**
+
+- If `$APEX_PAGER` is set and non-empty, Apex uses its value as the pager
+- Otherwise, if `$PAGER` is set and non-empty, Apex uses that
+- Otherwise, Apex falls back to `less -R`
+
+Pagination is ignored when the output format is not a terminal format or when `-o/--output` is used to write to a file.
+
+```bash
+# Simple pagination using your default pager
+apex README.md -t terminal --paginate
+
+# Override pager just for this command
+APEX_PAGER="less -RFX" apex README.md -t cli -p
+```
+
+**Configuration:**
+
+You can also enable pagination via metadata or config:
+
+```yaml
+paginate: true
+```
+
 ### `--code-highlight TOOL`
 
-Use external tool for syntax highlighting of code blocks. Code blocks are sent to the external tool with their language specifier (if present) or with auto-detection enabled. The highlighted HTML output replaces the original code block in the document.
+Use an external tool for syntax highlighting of code blocks. Code blocks are sent to the external tool with their language specifier (if present) or with auto-detection enabled. The highlighted HTML or ANSI output replaces the original code block in the document.
 
 **Supported tools:**
 
 - `pygments` (or `p`, `pyg`) - Python-based syntax highlighter
 - `skylighting` (or `s`, `sky`) - Haskell-based syntax highlighter
+- `shiki` (or `sh`) - Shiki CLI (`@shikijs/cli`) for HTML or ANSI output
 
 **Behavior:**
 
 - Only fenced code blocks are highlighted (indented code blocks are not processed)
-- Language is extracted from the code block's language specifier
-- If no language is specified, the tool attempts auto-detection
+- Language is extracted from the code block's language specifier when present
+- If no language is specified, the tool attempts auto-detection where supported
 - When used with `--standalone`, GitHub-style syntax highlighting CSS is automatically embedded
 - The `<body>` tag receives a `code-highlighted` class when this option is used
+- For `-t terminal` / `-t terminal256`, Apex uses the external tool's ANSI output (when available) instead of HTML
 
 **Examples:**
 
-```
+```sh
 # Use Pygments for syntax highlighting
 apex document.md --code-highlight pygments
 
 # Use Skylighting (abbreviation)
 apex document.md --code-highlight s
+
+# Use Shiki (ANSI or HTML depending on -t/--to)
+apex document.md --code-highlight shiki
 
 # With standalone mode (includes automatic CSS)
 apex document.md --standalone --code-highlight pygments
@@ -210,6 +258,7 @@ Include line numbers in syntax-highlighted code blocks. Requires `--code-highlig
 
 - With Pygments: Adds `linenos=1` option to generate numbered lines
 - With Skylighting: Adds `-n` flag to generate numbered lines
+- Shiki CLI does not support line numbers
 - Line numbers are included in the HTML output from the external tool
 
 **Examples:**
@@ -268,6 +317,24 @@ This option can also be set via metadata:
 code-highlight: pygments
 highlight-language-only: true
 ---
+```
+
+### `--code-highlight-theme THEME`
+
+Theme/style name for external syntax highlighters. The value maps to:
+
+- **Pygments**: `style=THEME` (HTML) and `style=THEME` for terminal/terminal256 ANSI output
+- **Skylighting**: `--style THEME` for both HTML and ANSI output (with `-f html` or `-f ansi`)
+- **Shiki**: `--theme THEME` for both HTML and ANSI output
+
+Use [`apex --list-themes`](#--list-themes) to see built-in themes for Pygments and Skylighting and a pointer to bundled Shiki themes.
+
+### `--list-themes`
+
+List available syntax highlighting themes for Pygments, Skylighting, and Shiki. Output is arranged in multiple columns that adapt to the current terminal width (up to four columns on wide screens).
+
+```sh
+apex --list-themes
 ```
 
 ### `--script VALUE`
@@ -1025,7 +1092,8 @@ Most command-line options can be controlled via document metadata, allowing diff
 **Supported string options:**
 - `bibliography`, `csl`, `title`, `style` (or `css`), `id-format`, `base-dir`, `mode`
 - `language`, `quoteslanguage` (or `Quotes Language`), for locale and quote-style control
-- `code-highlight` (values: `pygments`/`p`/`pyg`, `skylighting`/`s`/`sky`, or `false`/`none`)
+- `code-highlight` (values: `pygments`/`p`/`pyg`, `skylighting`/`s`/`sky`, `shiki`/`sh`, or `false`/`none`)
+- `code-highlight-theme` / `code_highlight_theme` (theme/style name for external syntax highlighters)
 
 **Example YAML front matter:**
 ```yaml
