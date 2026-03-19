@@ -4,7 +4,8 @@ Apex provides a simple C API for programmatic Markdown to HTML conversion.
 
 ## Swift Package Note
 
-If you use Apex via Swift Package Manager in an Xcode Swift target, use:
+If you use Apex via Swift Package Manager in an Xcode Swift target, add the
+`ApexC` product to your target dependencies, then use:
 
 ```swift
 import ApexC
