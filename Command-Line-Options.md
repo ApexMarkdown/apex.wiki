@@ -809,6 +809,12 @@ apex document.md --includes
 apex document.md --no-includes
 ```
 
+**CSV/TSV include delimiter overrides:**
+- Marked includes: `<<[data.csv{;}]`, `<<[data.csv{delimiter=;}]`
+- MultiMarkdown transclusion: `{{data.csv{;}}}`, `{{data.csv{delimiter=;}}}`
+- iA Writer includes (space optional): `/data.csv{;}`, `/data.csv {;}`, `/data.csv{delimiter=;}`, `/data.csv {delimiter=;}`
+- Defaults remain comma for CSV and tab for TSV when no override is provided.
+
 ## Image Embedding
 
 ### `--embed-images`

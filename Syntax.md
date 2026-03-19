@@ -896,6 +896,35 @@ Patterns containing `*`, `?`, `[]`, or `{}` are treated as glob patterns and res
 
 CSV and TSV files automatically convert to tables.
 
+### Custom CSV/TSV Delimiters in Includes
+
+CSV and TSV includes default to comma (CSV) or tab (TSV), but you can override the delimiter per include.
+
+**Marked (`<<[...]`) embedded override:**
+```markdown
+<<[data.csv{;}]                 # shorthand single-character delimiter
+<<[data.csv{delimiter=;}]       # verbose form
+```
+
+**MultiMarkdown transclusion (`{{...}}`) embedded override:**
+```markdown
+{{data.csv{;}}}
+{{data.csv{delimiter=;}}}
+```
+
+**iA Writer (`/file`) override (space optional):**
+```markdown
+/data.csv{;}
+/data.csv {;}
+/data.csv{delimiter=;}
+/data.csv {delimiter=;}
+```
+
+Use `\\t` as a literal tab escape in verbose form when needed:
+```markdown
+/data.csv{delimiter=\t}
+```
+
 ### Address Syntax for File Includes
 
 File includes support mmark-style address syntax to include specific line ranges or sections. This works with `{{file}}` and `<<[file]`, `<<(file)`, `<<{file}` syntaxes, but **not** with iA Writer `/file` syntax.
