@@ -2,6 +2,37 @@
 
 Apex provides a simple C API for programmatic Markdown to HTML conversion.
 
+## Swift Package Note
+
+If you use Apex via Swift Package Manager in an Xcode Swift target, use:
+
+```swift
+import ApexC
+```
+
+for direct C API calls like `apex_options_default()` and `apex_markdown_to_html(...)`.
+
+`import Apex` exposes the high-level Swift wrapper API (`Apex`, `ApexOptions`, `ApexMode`), which is recommended for most Swift use cases.
+
+### Direct C API from Swift (SPM)
+
+```swift
+import ApexC
+
+let markdown = "# Hello from C API\n"
+
+var opts = apex_options_default()
+opts.mode = APEX_MODE_UNIFIED
+
+let html: String = markdown.withCString { cstr in
+    guard let out = apex_markdown_to_html(cstr, strlen(cstr), &opts) else {
+        return ""
+    }
+    defer { apex_free_string(out) }
+    return String(cString: out)
+}
+```
+
 ## Overview
 
 The Apex C API is thread-safe and designed for integration into C and C++ applications. All functions are declared in `apex/apex.h`.
