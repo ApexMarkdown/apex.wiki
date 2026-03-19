@@ -510,6 +510,29 @@ options.generateHeaderIDs = true
 let html = markdown.apexHTML(mode: .gfm, options: options)
 ```
 
+### ApexOptions vs apex_options
+
+Use `ApexOptions` for most Swift code, and use `apex_options` only for low-level or plugin-focused use cases.
+
+- `ApexOptions` is the high-level Swift API and is the recommended default for app code.
+- `apex_options` is the C struct and exposes advanced flags that may not be surfaced in `ApexOptions`.
+- For direct C struct field access in Swift, import both modules:
+
+```swift
+import Apex
+import ApexC
+```
+
+You can get a default C options struct from the Objective-C bridge:
+
+```swift
+var cOptions = NSString.defaultApexOptions()
+cOptions.enable_callouts = true
+cOptions.enable_plugins = true
+```
+
+Use this pattern when integrating plugins or other advanced features that require direct control over C-level options.
+
 ### Objective-C Bridge (Alternative)
 
 You can also use the Objective-C API directly from Swift:
@@ -573,6 +596,10 @@ func convertMarkdown(_ text: String) -> String? {
 - Ensure you've imported the module: `import Apex`
 - Check that the Apex library product is added to your target's dependencies
 - Verify the package resolved successfully in the Package Dependencies tab
+
+**C options visible but fields unavailable:**
+- If `apex_options` appears in quick help but field access fails, add `import ApexC` next to `import Apex`
+- Clean and rebuild (`Product > Clean Build Folder`) to refresh Xcode indexing and module cache
 
 ### Framework Not Found
 

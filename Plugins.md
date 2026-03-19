@@ -16,6 +16,8 @@ This page covers:
 - **Installing plugins from the directory or a Git URL**
 - **Examples: `kbd` liquid tag and `:emoji:` spans**
 
+If you are using plugins from Swift/Xcode, see [Xcode Integration](Xcode-Integration#apexoptions-vs-apex_options) for guidance on when to use high-level `ApexOptions` vs low-level `apex_options` and required imports (`Apex` + `ApexC`) for direct C struct field access.
+
 ---
 
 ## Enabling and disabling plugins
