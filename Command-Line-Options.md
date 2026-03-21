@@ -130,6 +130,25 @@ Generate a complete HTML document with `<html>`, `<head>`, and `<body>` tags.
 apex document.md --standalone
 ```
 
+### `--xhtml`
+
+HTML5 output with XML-style self-closing void tags (e.g. `<br />`, `<meta charset="UTF-8" />`, `<link ... />`). Does **not** add `application/xhtml+xml` metadata by default. Applied after pretty-printing when `--pretty` is used.
+
+```bash
+apex document.md --xhtml
+apex document.md --standalone --xhtml -o out.html
+```
+
+### `--strict-xhtml`
+
+Polyglot XHTML/XML-oriented output for `application/xhtml+xml` consumers. Implies the same void-element serialization as `--xhtml`. With `--standalone`, emits an XML declaration, `xmlns` on `<html>`, and `<meta http-equiv="Content-Type" content="application/xhtml+xml; charset=UTF-8" />` (and not a separate `<meta charset>`). **Cannot be combined with `--xhtml`** (use `--strict-xhtml` alone).
+
+```bash
+apex document.md --standalone --strict-xhtml -o polyglot.xhtml
+```
+
+**Strict mode in snippet mode (without `--standalone`):** void/empty elements are still written in XML form, but Apex does **not** validate or repair the entire fragment as XML. Raw HTML (including from Markdown HTML blocks when allowed) may still be ill-formed—unbalanced tags, unescaped `&` / `<` / `>` in text, etc.—so output may not be well-formed XML. For full document-level polyglot headers, use `--standalone`.
+
 ### `--style FILE`, `--css FILE`
 
 Link to CSS file(s) in the document head. Requires `--standalone`. `--css` is an alias for `--style`. Overrides CSS metadata if present.

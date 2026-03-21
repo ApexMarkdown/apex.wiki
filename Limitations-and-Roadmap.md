@@ -6,6 +6,18 @@ This page documents known limitations of Apex and the planned roadmap for future
 
 ### Current Limitations
 
+#### Strict XHTML in fragment (non-standalone) mode
+
+**Status:** By design (documented)
+
+**Details:**
+
+- With `--strict-xhtml` but **without** `--standalone`, Apex applies XML-style serialization for void/empty HTML elements (same family of changes as `--xhtml`).
+- It does **not** validate the full output as well-formed XML, and it does **not** repair arbitrary raw HTML. Content that is already ill-formed (unbalanced tags, unescaped `&` / `<` / `>` in text when raw HTML is allowed, etc.) may still produce output that is not valid XML.
+- Full polyglot document headers (XML declaration, XHTML namespace, `Content-Type` meta) require `--standalone`.
+
+**Workaround:** Use `--standalone` when you need a complete polyglot document wrapper, and avoid embedding problematic raw HTML if you require strict XML from a fragment.
+
 #### 1. Definition Lists Parsing
 
 **Status:** Foundation complete, parsing needs enhancement
