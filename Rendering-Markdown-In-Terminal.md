@@ -110,11 +110,52 @@ apex doc.md -t terminal --paginate
 APEX_PAGER="less -RFX" apex doc.md -t terminal256 -p
 ```
 
+## Inline images (terminal graphics)
+
+When **`stdout` is a TTY** and inline images are enabled, Apex can render `![alt](url)` images as actual graphics in the terminal instead of text.
+
+**Viewer selection** (first executable found on **`PATH`**, in order):
+
+1. **`imgcat`** (iTerm2-style; `-W` width)
+2. **`chafa`** (`-s` size)
+3. **`viu`** (`-w` width)
+4. **`catimg`** (`-w` width)
+
+**Width:** Use **`--terminal-image-width N`** to set the maximum width in character cells (default **50**). This is separate from **`--width`**, which wraps prose.
+
+**Remote HTTP(S) images:** If **`curl`** is on **`PATH`**, Apex downloads the image to a temporary file under **`TMPDIR`** or **`/tmp`**, displays it, then deletes the temp file. Downloads use a **60 second** timeout and reject files larger than **10 MiB**. If **`curl`** is missing or the download fails, Apex falls back to link-style output (see below).
+
+**When images are not drawn inline:** Apex emits **link-style** output (styled alt text and the URL in parentheses), matching how normal links look in terminal output—not `![...](...)` markdown. That happens when:
+
+- Output is **not** a TTY (e.g. piped to a file or another command)
+- **`--no-terminal-images`** is set
+- No supported viewer is installed, or the viewer exits with an error
+- A **local** path does not resolve to a readable file
+- A **remote** URL cannot be fetched within the limits above
+
+**Captions:** After an inline image, a caption line may show the file basename, optional image `title`, and alt text (subject to **`title_captions_only`** / `--title-captions-only` behavior for links).
+
+### `--no-terminal-images`
+
+Disables inline terminal rendering of images. Images always use the link-style fallback.
+
+```bash
+apex doc.md -t terminal --no-terminal-images
+```
+
+### `--terminal-image-width N`
+
+Sets the maximum width in **character cells** for the terminal image tools (default **50**).
+
+```bash
+apex doc.md -t terminal256 --terminal-image-width 72
+```
+
 ## Configuration and metadata
 
 Terminal behavior can be set via document metadata or a config file (e.g. `--meta-file`), so you don’t have to pass flags every time.
 
-**Precedence:** CLI flags override metadata/config. For width: **CLI `--width`** > **metadata/config `terminal.width`**.
+**Precedence:** CLI flags override metadata/config. For width: **CLI `--width`** > **metadata/config `terminal.width`**. For terminal inline images: **`--no-terminal-images`** forces images to link-style output; **`--terminal-image-width`** overrides **`terminal.image_width`** when given.
 
 ### Metadata keys
 
@@ -124,6 +165,8 @@ Use a `terminal:` mapping in YAML front matter (or flattened keys in your metada
 |-----|---------|-------------|
 | **terminal.theme** or **terminal_theme** | `brett` | Default terminal theme name for `-t terminal` / `-t terminal256`. |
 | **terminal.width** or **terminal_width** | `80` | Default wrap width (positive integer). |
+| **terminal.inline_images** or **terminal_inline_images** | `true` | Enable (`true`) or disable (`false`) inline terminal image rendering when a viewer is available (default: enabled in the API; use metadata to turn off per document). |
+| **terminal.image_width** or **terminal_image_width** | `50` | Default max width in character cells for `imgcat` / `chafa` / `viu` / `catimg` (see **Inline images** above). |
 | **code-highlight** or **code_highlight** | `pygments` | Default external syntax highlighter for code blocks (Pygments, Skylighting, Shiki, or abbreviations). |
 | **code-highlight-theme** or **code_highlight_theme** | `monokai` | Default syntax highlighting theme for both HTML and terminal output. |
 | **paginate** / **terminal.paginate** / **terminal_paginate** | `true` | Enable pagination by default for terminal/cli/terminal256 output. |
