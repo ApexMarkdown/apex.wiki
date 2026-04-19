@@ -57,6 +57,14 @@ Both attributes combine with `@2x` and `@3x` for retina srcsets:
 ![Retina AVIF](img/hero.png avif @2x)
 ```
 
+You can combine format generation and image IAL attributes in one image:
+
+```markdown
+![text-basic widget screenshot](/assets/images/shots/macos/text-basic.jpg avif @2x){:loading=lazy width=400 height=400}
+```
+
+That produces a `<picture>` with AVIF sources and keeps `loading`, `width`, and `height` on the fallback `<img>`.
+
 ## Auto discovery
 
 Use the `auto` attribute to discover formats from the filesystem. When `base_directory` is set (e.g. from the document path or `--base-directory`), Apex checks for existing variants and emits `<picture>` or `<video>` with only the variants that exist.
