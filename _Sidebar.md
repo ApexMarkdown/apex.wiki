@@ -4,6 +4,7 @@
 - **[Installation](Installation)** - How to build and install Apex
 - **[Usage](Usage)** - Basic usage examples
 - **[Syntax](Syntax)** - Complete syntax reference for unified mode
+- **[Callouts](Callouts)** - All supported callout formats and flag requirements
 - **[Tables](Tables)** - Complete table syntax reference including rowspan, colspan, alignment, and captions
 - **[Inline Attribute Lists](Inline-Attribute-Lists)** - IALs and ALDs guide with examples
 - **[Modes](Modes)** - Understanding processor modes
