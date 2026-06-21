@@ -134,6 +134,7 @@ The following limitations have been resolved:
 - [x] Advanced tables (colspan, rowspan, captions)
 - [x] Header ID generation (GFM, MMD, Kramdown formats)
 - [x] Relaxed tables (no separator rows)
+- [x] Grid tables (Pandoc `+---+` syntax, opt-in via `--grid-tables`)
 - [x] Definition lists foundation (HTML rendering)
 
 ### High Priority (Next Release)
@@ -215,6 +216,7 @@ The following limitations have been resolved:
 - Definition lists parsing incomplete
 - Span-level IAL not implemented
 - MMD transclusion syntax not implemented
+- Grid tables: opt-in only (`--grid-tables`); some complex Pandoc grid layouts differ (column widths, general rowspan outside partial-separator tables)
 
 ### Future Versions
 

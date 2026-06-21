@@ -653,6 +653,29 @@ Disable table support entirely.
 apex document.md --no-tables
 ```
 
+### `--[no-]grid-tables`
+
+Enable or disable Pandoc **grid table** syntax: tables drawn with `+---+` border rows and `+===+` header separators. Grid tables are preprocessed into pipe or HTML tables before parsing.
+
+**Default:** disabled in unified mode (opt-in via flag or metadata).
+
+**Requirements:** Table support must be enabled (`--no-tables` disables all tables, including grid tables).
+
+```bash
+apex document.md --grid-tables
+apex document.md --enable-grid-tables   # alias for --grid-tables
+apex document.md --no-grid-tables       # explicitly disable (e.g. override metadata)
+```
+
+**Metadata:**
+
+```yaml
+grid-tables: true
+grid-tables: false   # same effect as --no-grid-tables
+```
+
+Grid tables support multiline cells (lists and block markdown), colspan rows, nested grids inside cells, and partial in-row separators. See [Tables](Tables#grid-tables-pandoc-style) for syntax and limitations.
+
 ## List Options
 
 ### `--[no-]alpha-lists`
@@ -1105,7 +1128,7 @@ Most command-line options can be controlled via document metadata, allowing diff
 **Boolean options** accept `true`/`false`, `yes`/`no`, or `1`/`0` (case-insensitive, downcased). **String options** use the value directly.
 
 **Supported boolean options:**
-- `indices`, `wikilinks`, `wikilink-sanitize`, `includes`, `relaxed-tables`, `per-cell-alignment`, `alpha-lists`, `mixed-lists`
+- `indices`, `wikilinks`, `wikilink-sanitize`, `includes`, `relaxed-tables`, `grid-tables`, `per-cell-alignment`, `alpha-lists`, `mixed-lists`
 - `sup-sub`, `strikethrough`, `autolink`, `transforms`, `unsafe`, `tables`, `footnotes`
 - `smart`, `math`, `ids`, `header-anchors`, `embed-images`, `image-captions`
 - `link-citations`, `show-tooltips`, `suppress-bibliography`, `suppress-index`

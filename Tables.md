@@ -30,6 +30,34 @@ one | two | three
 
 This automatically becomes a table. See [Modes](Modes) for details.
 
+## Grid Tables (Pandoc-style)
+
+Pandoc **grid tables** use ASCII border rows instead of pipe separators. Enable with `--grid-tables` or disable explicitly with `--no-grid-tables` (disabled by default in unified mode).
+
+```markdown
++---------------+---------------+
+| Fruit         | Price         |
++:=============+==============:+
+| Bananas       | $1.34         |
+| Oranges       | $2.10         |
++---------------+---------------+
+```
+
+**Features supported:**
+
+- Header rows (`+===+` separator)
+- Column alignment from `:` markers in border rows (`+:===+`, `+===:+`, `+:===:+`)
+- Multiline cells (including lists and other block markdown in cells)
+- Full-row colspan (single cell spanning the table width)
+- Nested grids inside colspan cells
+- Partial in-row separators (`| Label +---+---+` patterns) with rowspan/colspan
+
+**Notes:**
+
+- Grid tables require a blank line before and after the table block (same as pipe tables).
+- Lines inside fenced code blocks are never converted.
+- Complex layouts may differ slightly from Pandoc; see [Limitations and Roadmap](Limitations-and-Roadmap).
+
 ## Headerless Tables
 
 Apex supports tables that start with alignment rows (separator rows) without header rows. The alignment specified in the separator row is automatically applied to all columns:

@@ -38,6 +38,7 @@ Unified mode enables all features from all other modes. This is the default mode
 - ✅ Abbreviations
 - ✅ Inline Attribute Lists (IAL), including fenced divs and bracketed spans
 - ✅ Relaxed tables (default)
+- ✅ Grid tables (Pandoc `+---+` syntax) - **`--grid-tables` to enable, `--no-grid-tables` to disable** (off by default)
 - ✅ GitHub Emoji / emoji autocorrect (`:emoji_name:`)
 - ✅ Image captions from Markdown image syntax (wrap images with title/alt in `<figure>`/`<figcaption>`)
 

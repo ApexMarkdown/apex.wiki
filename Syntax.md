@@ -433,6 +433,7 @@ Apex supports comprehensive table syntax including standard pipe tables, CSV/TSV
 
 - **Standard pipe tables** with column alignment (`:---`, `:---:`, `---:`)
 - **Relaxed tables** (no separator row required in unified/kramdown modes)
+- **Grid tables** (Pandoc `+---+` syntax; opt-in with `--grid-tables`, disable with `--no-grid-tables`)
 - **Headerless tables** with alignment rows
 - **Row header columns** (first column as row header)
 - **Inline CSV/TSV tables** from fenced code blocks or `<!--TABLE-->` markers
