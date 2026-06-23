@@ -254,6 +254,7 @@ NSString *html = [NSString convertWithApex:markdown
 - `@"headerAnchors"` - NSNumber (BOOL): Generate anchor tags instead of header IDs
 - `@"obfuscateEmails"` - NSNumber (BOOL): Obfuscate email links using HTML entities
 - `@"embedImages"` - NSNumber (BOOL): Embed local images as base64 data URLs
+- `@"enablePlugins"` - NSNumber (BOOL): Enable external plugin processing during conversion
 
 #### Swift-Friendly Convenience Method
 
@@ -497,6 +498,7 @@ public struct ApexOptions {
     public var headerAnchors: Bool = false
     public var obfuscateEmails: Bool = false
     public var embedImages: Bool = false
+    public var enablePlugins: Bool = false
 
     public static let `default` = ApexOptions()
 }
@@ -576,6 +578,73 @@ func convertMarkdown(_ text: String) -> String? {
     return String(cString: html)
 }
 ```
+
+## Plugin Catalog and Installation
+
+Apex exposes a first-class API for building plugin picker UIs in macOS and iOS apps. Fetch the central plugin directory, list installed plugins, and install or uninstall without shelling out to the CLI.
+
+### Swift API (recommended)
+
+```swift
+import Apex
+
+// Fetch available plugins from apex-plugins.json
+let available = try ApexPluginManager.fetchAvailable()
+
+for plugin in available {
+    print(plugin.id, plugin.title ?? "", plugin.repo ?? "")
+}
+
+// List installed plugins (project + user-global)
+let installed = ApexPluginManager.installed(baseDirectory: documentFolder.path)
+
+// Install from the curated directory
+try ApexPluginManager.install(id: "kbd")
+
+// Install from a Git URL (requires explicit opt-in)
+try ApexPluginManager.install(
+    idOrRepository: "https://github.com/ApexMarkdown/apex-plugin-kbd.git",
+    allowUntrustedSource: true
+)
+
+// Uninstall from ~/.config/apex/plugins
+try ApexPluginManager.uninstall(id: "kbd")
+
+// Enable plugins when converting
+var options = ApexOptions()
+options.enablePlugins = true
+let html = markdown.apexHTML(mode: .unified, options: options)
+```
+
+`ApexPluginInfo` is `Identifiable` and includes `id`, `title`, `description`, `author`, `homepage`, and `repo`.
+
+### Objective-C API
+
+```objective-c
+#import "NSString+ApexPlugins.h"
+
+NSError *error = nil;
+NSArray<ApexPluginInfo *> *available =
+    [ApexPluginCatalog fetchAvailablePlugins:&error];
+if (!available) {
+    NSLog(@"Fetch failed: %@", error);
+}
+
+NSArray<ApexPluginInfo *> *installed =
+    [ApexPluginCatalog installedPluginsWithBaseDirectory:documentPath];
+
+if (![ApexPluginCatalog installPluginWithId:@"kbd" error:&error]) {
+    NSLog(@"Install failed: %@", error);
+}
+
+NSString *pluginsDir = [ApexPluginCatalog globalPluginsDirectory];
+```
+
+### C API
+
+For direct C integration, see [C API - Plugin Catalog API](C-API#plugin-catalog-api). Include `apex/plugins.h` or `apexc.h`.
+
+**Requirements:** Catalog fetch uses `curl`. Install/uninstall uses `git clone` and writes to `~/.config/apex/plugins` (or `$XDG_CONFIG_HOME/apex/plugins`). Confirm untrusted sources in your UI before calling install with `allowUntrustedSource: true`.
 
 ## Troubleshooting
 
@@ -657,7 +726,8 @@ The module map is automatically included when using SPM or the framework.
 
 ## Related
 
-- [C API](C-API) - Direct C API documentation
+- [C API](C-API) - Direct C API documentation (includes plugin catalog API)
+- [Plugins](Plugins) - Plugin syntax and CLI install flags
 - [Usage](Usage) - Basic usage examples
 - [Modes](Modes) - Processor mode details
 

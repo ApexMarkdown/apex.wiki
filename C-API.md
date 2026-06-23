@@ -421,6 +421,87 @@ int main() {
 }
 ```
 
+## Plugin Catalog API
+
+Plugin listing and installation for app UIs is declared in `apex/plugins.h` (also included by `apexc.h`).
+
+### Types
+
+```c
+typedef struct apex_plugin_info {
+    char *id;
+    char *title;
+    char *description;
+    char *author;
+    char *homepage;
+    char *repo;
+} apex_plugin_info;
+
+typedef struct apex_plugin_catalog {
+    apex_plugin_info *items;
+    size_t count;
+} apex_plugin_catalog;
+```
+
+### Fetch available plugins
+
+```c
+#include <apex/plugins.h>
+
+apex_plugin_catalog *catalog = apex_plugin_catalog_fetch_default();
+if (catalog) {
+    for (size_t i = 0; i < catalog->count; i++) {
+        apex_plugin_info *p = &catalog->items[i];
+        printf("%s - %s (%s)\n", p->id, p->title ? p->title : "", p->repo);
+    }
+    apex_plugin_catalog_free(catalog);
+}
+```
+
+The default catalog URL is `APEX_PLUGIN_DIRECTORY_URL` (ApexMarkdown/apex-plugins on GitHub).
+
+### List installed plugins
+
+Uses the same discovery order as runtime plugin loading (project `.apex/plugins`, then user-global `~/.config/apex/plugins`):
+
+```c
+apex_plugin_discovery_options opts = {
+    .base_directory = "/path/to/document",
+    .include_project = true,
+    .include_user_global = true,
+};
+apex_plugin_catalog *installed = apex_plugins_list_installed(&opts);
+```
+
+### Install and uninstall
+
+Installs into the user-global plugins directory. Requires `git` and `curl` on PATH (same as the CLI).
+
+```c
+apex_plugin_install_options install_opts = {
+    .allow_untrusted_repo = false,
+    .run_post_install = true,
+};
+char err[512];
+if (apex_plugin_install("kbd", &install_opts, err, sizeof(err)) != 0) {
+    fprintf(stderr, "Install failed: %s\n", err);
+}
+
+if (apex_plugin_uninstall("kbd", err, sizeof(err)) != 0) {
+    fprintf(stderr, "Uninstall failed: %s\n", err);
+}
+```
+
+Set `allow_untrusted_repo` to `true` when installing from a Git URL or `user/repo` shorthand instead of a directory id.
+
+### Enable plugins during conversion
+
+```c
+apex_options opts = apex_options_for_mode(APEX_MODE_UNIFIED);
+opts.enable_plugins = true;
+char *html = apex_markdown_to_html(markdown, len, &opts);
+```
+
 ## Compiling and Linking
 
 ### With CMake
