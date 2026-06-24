@@ -8,6 +8,7 @@
 - **[Tables](Tables)** - Complete table syntax reference including rowspan, colspan, alignment, and captions
 - **[Inline Attribute Lists](Inline-Attribute-Lists)** - IALs and ALDs guide with examples
 - **[Modes](Modes)** - Understanding processor modes
+- **[Quarto Mode](Quarto-Mode)** - Pandoc/Quarto markdown (`--mode quarto`)
 - **[Command Line Options](Command-Line-Options)** - All CLI flags explained
 - **[Rendering Markdown in the Terminal](Rendering-Markdown-In-Terminal)** - Terminal output formats (`-t terminal`, `-t terminal256`), `--width`, `--theme`, and theming
 - **[Generating Man Pages](Generating-Man-Pages)** - Generate man pages from Markdown using `apex -t man`

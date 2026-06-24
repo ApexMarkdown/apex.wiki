@@ -7,6 +7,7 @@ Apex supports multiple processor modes, each optimized for compatibility with di
 | Mode         | Description                 | Default ID Format |
 | ------------ | --------------------------- | ----------------- |
 | `unified`    | All features enabled        | GFM               |
+| `quarto`     | Pandoc/Quarto markdown      | GFM               |
 | `gfm`        | GitHub Flavored Markdown    | GFM               |
 | `mmd`        | MultiMarkdown compatibility | MultiMarkdown     |
 | `kramdown`   | Kramdown compatibility      | Kramdown          |
@@ -46,6 +47,28 @@ Unified mode enables all features from all other modes. This is the default mode
 
 - Default: GFM format
 - Can be overridden with `--id-format`
+
+## Quarto Mode
+
+**Command:** `apex --mode quarto document.qmd`
+
+Pandoc/Quarto markdown compatibility for HTML-oriented documents. See **[Quarto Mode](Quarto-Mode)** for syntax, metadata toggles, and limitations.
+
+### Enabled Features
+
+- ✅ Quarto callouts (`::: {.callout-note}`)
+- ✅ Fenced divs and bracketed spans
+- ✅ Raw content (`{=html}`, `{=latex}`, etc.)
+- ✅ Example lists `(@)`, roman lists, line blocks
+- ✅ Code fence attributes, diagram fences (`{mermaid}`, `{dot}`)
+- ✅ Shortcode shim (`{{< pagebreak >}}`, `{{< kbd >}}`, `{{< include >}}`)
+- ✅ fig-alt, semantic span CSS in standalone output
+
+### Disabled vs Unified
+
+- ❌ Marked extensions (page break markers, etc.)
+- ❌ Wiki links (unless explicitly enabled)
+- ❌ Index syntax (mmark, TextIndex, Leanpub)
 
 ## GFM Mode
 
@@ -188,6 +211,7 @@ Pure CommonMark specification compliance. No extensions.
 
 ## Choosing a Mode
 
+- **Quarto** - Use for Pandoc/Quarto `.qmd` documents and HTML-oriented Quarto markdown
 - **Unified** - Use when you want all features or need compatibility with multiple Markdown flavors
 - **GFM** - Use for GitHub compatibility or when publishing to GitHub
 - **MMD** - Use for MultiMarkdown compatibility or when you need metadata
