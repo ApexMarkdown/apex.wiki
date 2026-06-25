@@ -105,21 +105,49 @@ When using `-t terminal`, `-t cli`, or `-t terminal256`, `-p` / `--paginate` sen
 
 Pagination is ignored when the output format is not a terminal format or when `-o/--output` is used to write to a file.
 
+**Pager vs. inline graphics:** `less -R` and most pagers understand ANSI **color** sequences only—not iTerm inline-image protocols (`]1337;…`), Kitty graphics, or similar. When `paginate: true` (or `-p`) is active and the document contains inline graphics output, Apex **automatically skips the pager** and writes directly to stdout (with a one-line notice on stderr).
+
+To paginate documents **with images**, use **`--paginate-symbols`** or **`paginate: symbols`** instead (see below).
+
 ```bash
 apex doc.md -t terminal --paginate
 APEX_PAGER="less -RFX" apex doc.md -t terminal256 -p
 ```
 
+### `--paginate-symbols`
+
+Page terminal output **and** render images as **chafa** ANSI block art (`chafa -f symbols`). This output is compatible with **`less -R`** and typical pagers.
+
+- Requires **chafa** on `PATH`
+- With `-t terminal256`, uses `chafa -c 256`; with `-t terminal`, uses `chafa -c 16`
+- Equivalent to metadata `paginate: symbols`
+
+```bash
+apex doc.md -t terminal256 --paginate-symbols
+```
+
+### `--no-paginate`
+
+Disable pagination for this run. Overrides `-p`, `--paginate-symbols`, and `paginate: true` / `paginate: symbols` from config or metadata.
+
+```bash
+apex doc.md -t terminal256 --no-paginate
+```
+
 ## Inline images (terminal graphics)
 
-When **`stdout` is a TTY** and inline images are enabled, Apex can render `![alt](url)` images as actual graphics in the terminal instead of text.
+When **`stdout` is a TTY** and inline images are enabled, Apex can render `![alt](url)` images as graphics in the terminal instead of link-style text.
 
-**Viewer selection** (first executable found on **`PATH`**, in order):
+**Viewer selection** (when **not** using `--paginate-symbols` / `paginate: symbols`):
 
-1. **`imgcat`** (iTerm2-style; `-W` width)
-2. **`chafa`** (`-s` size)
-3. **`viu`** (`-w` width)
-4. **`catimg`** (`-w` width)
+| Priority | Tool | When used |
+|----------|------|-----------|
+| 1 | **imgcat** | Only when **TERM_PROGRAM** indicates iTerm2 (iTerm inline-image protocol) |
+| 2 | **chafa** | Otherwise, if on `PATH` (`-f iterm` on iTerm/WezTerm, `-f kitty` on Kitty, `-f symbols` on other terminals) |
+| 3 | **catimg** | If chafa is not found |
+| 4 | **viu** | If neither chafa nor catimg is found |
+
+With **`--paginate-symbols`** or **`paginate: symbols`**, Apex always uses **chafa** with **`-f symbols`** so images work inside **`less -R`**.
 
 **Width:** Use **`--terminal-image-width N`** to set the maximum width in character cells (default **50**). This is separate from **`--width`**, which wraps prose.
 
@@ -166,10 +194,21 @@ Use a `terminal:` mapping in YAML front matter (or flattened keys in your metada
 | **terminal.theme** or **terminal_theme** | `brett` | Default terminal theme name for `-t terminal` / `-t terminal256`. |
 | **terminal.width** or **terminal_width** | `80` | Default wrap width (positive integer). |
 | **terminal.inline_images** or **terminal_inline_images** | `true` | Enable (`true`) or disable (`false`) inline terminal image rendering when a viewer is available (default: enabled in the API; use metadata to turn off per document). |
-| **terminal.image_width** or **terminal_image_width** | `50` | Default max width in character cells for `imgcat` / `chafa` / `viu` / `catimg` (see **Inline images** above). |
+| **terminal.image_width** or **terminal_image_width** | `50` | Default max width in character cells for image tools (see **Inline images** above). |
+| **paginate** / **terminal.paginate** / **terminal_paginate** | `true`, `false`, or `symbols` | `true`: page via pager (skip pager if inline graphics detected). `symbols`: page and use chafa ANSI art for images. `false`: no pagination. |
 | **code-highlight** or **code_highlight** | `pygments` | Default external syntax highlighter for code blocks (Pygments, Skylighting, Shiki, or abbreviations). |
 | **code-highlight-theme** or **code_highlight_theme** | `monokai` | Default syntax highlighting theme for both HTML and terminal output. |
-| **paginate** / **terminal.paginate** / **terminal_paginate** | `true` | Enable pagination by default for terminal/cli/terminal256 output. |
+
+**Example with pagination and pager-friendly images:**
+
+```yaml
+---
+paginate: symbols
+terminal:
+  theme: brett
+  width: 80
+---
+```
 
 **Example in document front matter:**
 
@@ -241,9 +280,19 @@ code_block:
 
 Color values can use names like **red**, **bright_blue**, **intense_red**, and 256-color forms like **38;5;nnn**. The **b** prefix (or **bold: true** in structured keys) enables bold. See existing themes in the repo or in `~/.config/apex/terminal/themes/` for more examples.
 
+## Debugging terminal output
+
+Set **`APEX_DEBUG_TERMINAL=1`** to print diagnostics to stderr: selected image viewer, full viewer command lines, `TERM_PROGRAM`, pagination mode (`paginate` / `paginate_symbols`), and syntax highlighter commands.
+
+```bash
+APEX_DEBUG_TERMINAL=1 apex doc.md -t terminal256 --paginate-symbols
+```
+
 ## Typical use cases
 
-- **Interactive reading:** `apex doc.md -t terminal | less -R`
+- **Interactive reading (no images):** `apex doc.md -t terminal | less -R` or `apex doc.md -t terminal -p`
+- **Interactive reading (with images in pager):** `apex doc.md -t terminal256 --paginate-symbols`
+- **Full-quality inline graphics (no pager):** `apex doc.md -t terminal256 --no-paginate`
 - **File manager preview (lf, yazi, etc.):** Use `-t terminal` or `-t terminal256` and `--width` set to your preview pane width (e.g. `--width 80`), or set `terminal.width` in metadata/config.
 - **Consistent look:** Create a `.theme` file and reference it with `--theme` or `terminal.theme` in metadata so all your terminal renders use the same colors and emphasis.
 
@@ -251,10 +300,16 @@ Color values can use names like **red**, **bright_blue**, **intense_red**, and 2
 
 If you are used to tools like `mdless`, you can use Apex as a drop-in replacement and keep all of your preferred colors, width, and pagination settings in one place.
 
-One simple approach is to create a shell alias that always renders with terminal colors, pagination, wrapping, and syntax highlighting:
+One simple approach is a shell alias with pager-friendly images:
 
 ```bash
-alias mdless='apex -t terminal256 --paginate --code-highlight pygments --code-highlight-theme monokai --width 60 --theme mdless'
+alias mdless='apex -t terminal256 --paginate-symbols --code-highlight pygments --code-highlight-theme monokai --width 60 --theme mdless'
+```
+
+For full-resolution inline graphics (iTerm, Kitty, etc.), omit pagination:
+
+```bash
+alias mdless='apex -t terminal256 --no-paginate --code-highlight pygments --code-highlight-theme monokai --width 60 --theme mdless'
 ```
 
 You can then run:
@@ -269,7 +324,7 @@ Most of these options can also be moved into config or metadata so the alias sta
 terminal:
   theme: brett
   width: 60
-paginate: true
+paginate: symbols
 code-highlight: pygments
 code-highlight-theme: monokai
 ```
@@ -279,6 +334,8 @@ With this configuration, the alias can be as simple as:
 ```bash
 alias mdless='apex -t terminal256'
 ```
+
+For pagination without images (or prose-only docs), use `paginate: true` instead of `paginate: symbols`. With `paginate: true`, Apex auto-skips the pager when inline graphics are detected.
 
 ## See also
 

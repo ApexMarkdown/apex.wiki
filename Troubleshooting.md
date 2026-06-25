@@ -154,6 +154,26 @@ Common issues and solutions when using Apex.
 - Check search paths: Verify framework search paths
 - Verify architecture: Ensure framework matches app architecture
 
+### Terminal images show as raw binary or garbage
+
+**Problem:** `-t terminal` / `-t terminal256` prints unreadable escape sequences or binary-looking data for `![alt](image.png)` images.
+
+**Common causes:**
+
+- **Pager incompatibility:** `less -R` (and most pagers) only support ANSI **color**, not iTerm inline-image (`]1337;…`) or Kitty graphics protocols. If `paginate: true` or `-p` is set, Apex may still embed full graphics in the buffer; use **`--paginate-symbols`** or **`paginate: symbols`** for pager-friendly chafa ANSI art, or **`--no-paginate`** for direct TTY output.
+- **Wrong viewer on PATH:** **imgcat** is only used in iTerm2. In other terminals Apex prefers **chafa**. Install chafa: `brew install chafa`.
+- **Not a TTY:** Inline images require stdout to be a terminal during rendering. Piping to a file shows link-style fallback.
+
+**Debug:**
+
+```bash
+APEX_DEBUG_TERMINAL=1 apex doc.md -t terminal256 --paginate-symbols
+```
+
+Check stderr for the selected viewer, command line, and pagination mode.
+
+See [Rendering Markdown in the Terminal](Rendering-Markdown-In-Terminal).
+
 ## Performance Issues
 
 ### Slow Conversion

@@ -264,6 +264,8 @@ Output includes both `src` and `srcset` so browsers can choose the appropriate r
 
 **Multi-format images (WebP, AVIF, auto, video):** Apex supports additional attributes for modern image formats, automatic format discovery, and video URLs. See [Multi-Format Images](Multi-Format-Images) for full documentation.
 
+**Terminal output (`-t terminal` / `-t terminal256`):** Standard `![alt](url)` image syntax is rendered inline when stdout is a TTY and a viewer is available (`imgcat` on iTerm2, otherwise `chafa`, `catimg`, or `viu`). With pagination (`-p` / `paginate: true`), inline graphics protocols may bypass the pager; use **`--paginate-symbols`** or **`paginate: symbols`** for pager-friendly chafa ANSI art. See [Rendering Markdown in the Terminal](Rendering-Markdown-In-Terminal).
+
 **Reference-style links and images:**
 Reference-style links and images also support all three quote styles for titles:
 

@@ -201,6 +201,8 @@ When using `-t terminal`, `-t cli`, or `-t terminal256`, send the rendered termi
 
 Pagination is ignored when the output format is not a terminal format or when `-o/--output` is used to write to a file.
 
+When pagination is enabled and the output contains inline terminal graphics (iTerm `imgcat` / OSC 1337 or Kitty graphics), Apex **automatically skips the pager** and writes directly to stdout, because `less -R` only supports ANSI color—not inline image protocols. A short notice is printed to stderr.
+
 ```bash
 # Simple pagination using your default pager
 apex README.md -t terminal --paginate
@@ -211,11 +213,56 @@ APEX_PAGER="less -RFX" apex README.md -t cli -p
 
 **Configuration:**
 
-You can also enable pagination via metadata or config:
-
 ```yaml
 paginate: true
 ```
+
+### `--paginate-symbols`
+
+Page terminal output (same pager selection as `--paginate`) and render Markdown images as **chafa** ANSI block art (`chafa -f symbols`) so images display correctly in `less -R`. Requires **chafa** on `PATH`.
+
+- With `-t terminal256`, Apex passes `-c 256` to chafa
+- With `-t terminal`, Apex passes `-c 16`
+
+Equivalent to metadata `paginate: symbols`. Implies pagination is enabled.
+
+```bash
+apex doc.md -t terminal256 --paginate-symbols
+```
+
+**Configuration:**
+
+```yaml
+paginate: symbols
+```
+
+Also accepted as `terminal.paginate: symbols` or `terminal_paginate: symbols`.
+
+### `--no-paginate`
+
+Do not page terminal output. Overrides `-p` / `--paginate`, `--paginate-symbols`, and `paginate: true` or `paginate: symbols` from metadata or config.
+
+```bash
+apex doc.md -t terminal256 --no-paginate
+```
+
+### `--no-terminal-images`
+
+Disable inline terminal rendering of Markdown images for `-t terminal` / `-t terminal256`. Images are emitted as styled link text and URL (like hyperlinks), not as `![alt](url)` markdown.
+
+```bash
+apex doc.md -t terminal --no-terminal-images
+```
+
+### `--terminal-image-width N`
+
+Maximum width in **character cells** for terminal image tools (default: **50**). Separate from `--width`, which wraps prose.
+
+```bash
+apex doc.md -t terminal256 --terminal-image-width 72
+```
+
+See [Rendering Markdown in the Terminal](Rendering-Markdown-In-Terminal) for viewer selection, remote images, pagination interaction, and metadata keys.
 
 ### `--code-highlight TOOL`
 
@@ -2295,3 +2342,14 @@ Uninstall a locally installed plugin by its `id`.
 ```bash
 apex --uninstall-plugin kbd
 ```
+
+## Environment variables
+
+| Variable | Purpose |
+|----------|---------|
+| **APEX_PAGER** | Pager command for `-p` / `--paginate` and `--paginate-symbols` (checked before `$PAGER`) |
+| **PAGER** | Fallback pager when `APEX_PAGER` is unset |
+| **APEX_DEBUG_TERMINAL** | When set, print terminal image viewer selection, commands, and pagination mode to stderr |
+| **TMPDIR** | Temp directory for downloaded remote images in terminal output (default: `/tmp`) |
+| **APEX_PROFILE** | Enable per-phase timing output (see [Troubleshooting](Troubleshooting)) |
+| **APEX_PROFILE_PLUGINS** | Enable plugin timing output |
