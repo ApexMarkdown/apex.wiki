@@ -1234,6 +1234,14 @@ Multiple marker formats:
 {:toc}                  # Kramdown IAL marker (uses same TOC engine)
 ```
 
+Bare TOC markers use heading levels 1 through 3 by default. You can change that
+default with `--toc-min-max MIN,MAX` or the corresponding metadata/config
+setting. Marker syntax with an explicit range, such as `{{TOC:2-4}}`, overrides
+the default.
+
+Use `-t toc` to extract a Markdown unordered-list TOC from headings without
+placing a TOC marker in the source document.
+
 Headings with the `.no_toc` class are excluded from the generated TOC:
 
 ```markdown

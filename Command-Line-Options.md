@@ -130,6 +130,37 @@ Generate a complete HTML document with `<html>`, `<head>`, and `<body>` tags.
 apex document.md --standalone
 ```
 
+### `-t, --to FORMAT`
+
+Set the output format.
+
+Common values include:
+- `html` - Rendered HTML (default)
+- `xhtml` - HTML with XHTML-style self-closing void tags
+- `strict-xhtml` - Polyglot XHTML when used with `--standalone`
+- `markdown`, `md`, `mmd`, `commonmark`, `cmark`, `kramdown`, `gfm` - Markdown variants
+- `toc` - Markdown unordered list of heading links only
+- `terminal`, `cli`, `terminal256` - ANSI-colored terminal output
+- `man` - Man page roff source
+- `man-html` - Styled HTML man page
+
+`-t toc` extracts a Markdown table of contents from document headings without
+requiring a TOC marker in the source. By default it includes heading levels 1
+through 3 (`#` through `###`).
+
+```bash
+apex document.md -t toc
+apex document.md --to toc --toc-min-max 2,4
+```
+
+### `--toc-min-max MIN,MAX`
+
+Set the inclusive heading depth used by `-t toc` and by HTML TOC markers without
+an explicit range. The default is `1,3`.
+
+Marker syntax with an explicit range, such as `{{TOC:2-5}}`, overrides this
+setting. Values must satisfy `1 <= MIN <= MAX <= 6`.
+
 ### `--xhtml`
 
 HTML5 output with XML-style self-closing void tags (e.g. `<br />`, `<meta charset="UTF-8" />`, `<link ... />`). Does **not** add `application/xhtml+xml` metadata by default. Applied after pretty-printing when `--pretty` is used.

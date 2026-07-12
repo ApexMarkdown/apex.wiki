@@ -239,6 +239,7 @@ Or with wiki links (requires `--wikilinks` flag):
 ## Table of Contents
 
 Apex's TOC generation automatically uses the same ID format as your headers. See [Syntax](Syntax) for TOC details.
+The `-t toc` output format uses the same generated or manual header IDs for its Markdown links.
 
 ## Related
 
