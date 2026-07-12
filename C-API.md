@@ -180,6 +180,59 @@ if (html) {
 }
 ```
 
+### Structured TOC entries
+
+Extract headings as a flat array for outline UIs (collapsible table views, sidebars, etc.). Uses the same pipeline as `-t toc`: `id_format`, `toc_min` / `toc_max`, manual `{#id}` / IAL IDs, and `.no_toc` exclusions.
+
+```c
+typedef struct apex_toc_entry {
+    int level;   /* 1–6 */
+    char *text;  /* display title */
+    char *id;    /* fragment id */
+} apex_toc_entry;
+
+apex_toc_entry *apex_markdown_to_toc_entries(const char *markdown, size_t len,
+                                             const apex_options *options,
+                                             size_t *out_count);
+
+apex_toc_entry *apex_generate_toc_entries(cmark_node *document, int id_format,
+                                          int min_level, int max_level,
+                                          size_t *out_count);
+
+void apex_toc_entries_free(apex_toc_entry *entries, size_t count);
+```
+
+**Parameters (`apex_markdown_to_toc_entries`):**
+- `markdown` / `len` - Input Markdown
+- `options` - Processing options (NULL for defaults). Honors `toc_min`, `toc_max`, and `id_format`
+- `out_count` - Required; receives the number of entries (0 if none)
+
+**Returns:** Heap array of `*out_count` entries, or NULL when there are no matching headings / on error. Free with `apex_toc_entries_free`.
+
+**Defaults:** `toc_min = 1`, `toc_max = 3` (`#` through `###`), same as `-t toc`.
+
+**Example:**
+```c
+apex_options opts = apex_options_default();
+opts.toc_min = 1;
+opts.toc_max = 4;
+opts.id_format = 0; /* GFM */
+
+size_t count = 0;
+apex_toc_entry *entries = apex_markdown_to_toc_entries(
+    markdown, strlen(markdown), &opts, &count);
+
+for (size_t i = 0; i < count; i++) {
+    printf("%d  %s  #%s\n", entries[i].level, entries[i].text, entries[i].id);
+}
+
+apex_toc_entries_free(entries, count);
+```
+
+Nesting for collapsible sections is derived from `level`: treat the shallowest included level as a root row; when the next entry’s level is deeper, it is a child; when shallower or equal, close open sections.
+
+You can also emit a Markdown TOC string via `opts.output_format = APEX_OUTPUT_TOC` and `apex_markdown_to_html(...)` (CLI: `-t toc`).
+
 ### apex_free_string
 
 Free a string allocated by Apex.
@@ -366,6 +419,12 @@ These are typically enabled/disabled based on the selected mode, but can be over
 - `generate_header_ids` - Automatically generate IDs for headers (default: true)
 - `header_anchors` - Generate `<a>` anchor tags instead of `id` attributes (default: false)
 - `id_format` - ID format: `0` = GFM (with dashes), `1` = MMD (no dashes), `2` = Kramdown
+
+## TOC Options
+
+- `toc_min` / `toc_max` - Inclusive heading depth for `-t toc` / `apex_markdown_to_toc_entries` and for bare HTML TOC markers (default: `1` / `3`)
+- `output_format` - Set to `APEX_OUTPUT_TOC` to return a Markdown TOC list from `apex_markdown_to_html`
+- `toc_entries_out` / `toc_entries_count_out` - Optional capture pointers used internally by `apex_markdown_to_toc_entries`; leave NULL for normal conversion
 
 ## Table Options
 

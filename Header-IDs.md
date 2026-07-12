@@ -240,6 +240,7 @@ Or with wiki links (requires `--wikilinks` flag):
 
 Apex's TOC generation automatically uses the same ID format as your headers. See [Syntax](Syntax) for TOC details.
 The `-t toc` output format uses the same generated or manual header IDs for its Markdown links.
+Library consumers can also request structured outline entries via `apex_markdown_to_toc_entries` ([C API](C-API#structured-toc-entries)) or `tableOfContentsWithApex:` ([Xcode Integration](Xcode-Integration#table-of-contents-outline-data)).
 
 ## Related
 

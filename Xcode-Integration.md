@@ -169,6 +169,15 @@ extern NSString * const ApexModeUnified;
 - (NSString *)apexHTML;
 - (NSString *)apexHTMLWithMode:(NSString *)mode;
 
+// Structured table of contents (flat outline entries)
++ (NSArray<NSDictionary<NSString *, id> *> *)tableOfContentsWithApex:(NSString *)markdown;
++ (NSArray<NSDictionary<NSString *, id> *> *)tableOfContentsWithApex:(NSString *)markdown
+                                                                mode:(NSString *)mode
+                                                             options:(NSDictionary<NSString *, id> * _Nullable)options;
+- (NSArray<NSDictionary<NSString *, id> *> *)apexTableOfContents;
+- (NSArray<NSDictionary<NSString *, id> *> *)apexTableOfContentsWithMode:(NSString *)mode
+                                                                 options:(NSDictionary<NSString *, id> * _Nullable)options;
+
 @end
 ```
 
@@ -184,6 +193,46 @@ extern NSString * const ApexModeUnified;
 **Returns:** HTML string (autoreleased)
 
 **Note:** Using the `ApexMode*` constants is recommended to avoid typos and provides autocomplete support in Xcode. String literals are still supported for backward compatibility.
+
+### Table of Contents (outline data)
+
+For collapsible section UIs, use the structured TOC helpers instead of parsing HTML. Each entry is a dictionary:
+
+| Key | Type | Meaning |
+|-----|------|---------|
+| `level` | `NSNumber` | Heading level 1–6 |
+| `text` | `NSString` | Display title |
+| `id` | `NSString` | Fragment id (same rules as `--id-format` / manual IDs) |
+
+Optional `options` keys for TOC extraction:
+- `idFormat` — `@"gfm"`, `@"mmd"`, or `@"kramdown"`
+- `tocMinMax` — `@"2,4"` or `@[@2, @4]` (default depth is 1–3)
+
+```objective-c
+NSArray *entries = [NSString tableOfContentsWithApex:markdown
+                                                mode:ApexModeUnified
+                                             options:@{ @"tocMinMax": @"1,4" }];
+
+for (NSDictionary *entry in entries) {
+    NSLog(@"h%@ %@ (#%@)", entry[@"level"], entry[@"text"], entry[@"id"]);
+}
+```
+
+```swift
+let entries = markdown.apexTableOfContents()
+// or:
+let entries = NSString.tableOfContents(
+    withApex: markdown,
+    mode: ApexModeUnified,
+    options: ["tocMinMax": "1,4", "idFormat": "gfm"]
+)
+
+// Build nested outline rows from flat levels:
+// - deeper level => child of previous open section
+// - shallower/equal level => close sections until the parent fits
+```
+
+Headings marked `{:.no_toc}` are omitted. See [C API](C-API#structured-toc-entries) for the underlying `apex_markdown_to_toc_entries` function and [Command Line Options](Command-Line-Options) for `-t toc`.
 
 ### Convenience Methods
 
