@@ -158,6 +158,8 @@ apex document.md --to toc --toc-min-max 2,4
 Set the inclusive heading depth used by `-t toc` and by HTML TOC markers without
 an explicit range. The default is `1,3`.
 
+You can also set this via metadata/config as `toc-min-max: 2,4`.
+
 Marker syntax with an explicit range, such as `{{TOC:2-5}}`, overrides this
 setting. Values must satisfy `1 <= MIN <= MAX <= 6`.
 
@@ -1216,7 +1218,7 @@ Most command-line options can be controlled via document metadata, allowing diff
 - `code-line-numbers`, `highlight-language-only` (for syntax highlighting)
 
 **Supported string options:**
-- `bibliography`, `csl`, `title`, `style` (or `css`), `id-format`, `base-dir`, `mode`
+- `bibliography`, `csl`, `title`, `style` (or `css`), `id-format`, `toc-min-max`, `base-dir`, `mode`
 - `language`, `quoteslanguage` (or `Quotes Language`), for locale and quote-style control
 - `code-highlight` (values: `pygments`/`p`/`pyg`, `skylighting`/`s`/`sky`, `shiki`/`sh`, or `false`/`none`)
 - `code-highlight-theme` / `code_highlight_theme` (theme/style name for external syntax highlighters)
