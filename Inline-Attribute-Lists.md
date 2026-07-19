@@ -272,6 +272,83 @@ Here Apex stores the attributes on the reference definition and applies them to
 every image that uses that reference, including images inside fenced divs
 (::: ... :::) and other HTML elements with markdown="1".
 
+### Bear image attribute comments
+
+Bear stores image metadata in a JSON comment immediately after the image.
+Apex reads supported values from the comment while preserving the comment in
+the rendered output:
+
+```markdown
+![](emperor-1.jpg)<!-- {"width":259} -->
+```
+
+With raw HTML enabled:
+
+```html
+<img src="emperor-1.jpg" alt="" width="259"><!-- {"width":259} -->
+```
+
+The comment must appear on the same line and immediately follow the image,
+apart from optional spaces or tabs:
+
+```markdown
+![](emperor-1.jpg)	<!-- {"width":259,"class":"portrait"} -->
+```
+
+The syntax is recognized in CommonMark, GFM, MultiMarkdown, and unified
+modes. Kramdown mode does not interpret Bear comments as image attributes.
+
+#### Reference images
+
+A Bear comment on an explicit reference image applies only to that use:
+
+```markdown
+![Small portrait][emperor]
+![Large portrait][emperor]<!-- {"width":520} -->
+
+[emperor]: emperor-1.jpg
+```
+
+A comment on the reference definition supplies attributes to every image
+that uses the reference:
+
+```markdown
+![Portrait][emperor]
+![Portrait again][emperor]
+
+[emperor]: emperor-1.jpg <!-- {"width":259,"height":194} -->
+```
+
+Definition attributes are the baseline. When an explicit
+`![alt][reference]` use has its own Bear comment, its values override
+conflicting definition attributes for that image only. Existing image
+attribute syntaxes are merged first, so an adjacent Bear comment wins when
+the same key is specified more than once.
+
+#### Supported values and safety
+
+Apex allows the same image attributes accepted by its existing IAL and
+MultiMarkdown handling:
+
+- `width`
+- `height`
+- `style`
+- `class`
+- `id`
+- `rel`
+- `title`
+
+Unknown keys and object or array values are ignored. `width` and `height`
+accept strings or numbers; the other allowed keys accept strings only.
+Boolean and `null` values do not add attributes. Invalid JSON does not add
+any Bear attributes.
+
+With raw HTML enabled, the source comment remains in the output. A comment on
+a reference definition is rendered once, not once per image use. In safe
+CommonMark output, Apex still applies the supported attributes, but cmark's
+normal safe-HTML behavior replaces the comment with
+`<!-- raw HTML omitted -->`.
+
 #### URL handling and attributes
 
 In both inline and reference-style image syntax, a **space after the URL**

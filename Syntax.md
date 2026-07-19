@@ -294,6 +294,45 @@ In **unified**, **MultiMarkdown**, and **Kramdown** modes, you can put attribute
 
 These attributes are applied to every image that uses that reference, including images inside fenced divs (::: ... :::) and other markdown="1" regions.
 
+**Bear image attribute comments:**
+
+Apex recognizes the JSON metadata comments that Bear places immediately after
+images. This works in **CommonMark**, **GFM**, **MultiMarkdown**, and
+**unified** modes:
+
+```markdown
+![](emperor-1.jpg)<!-- {"width":259} -->
+```
+
+With raw HTML enabled, this produces:
+
+```html
+<img src="emperor-1.jpg" alt="" width="259"><!-- {"width":259} -->
+```
+
+The comment must be on the same line as the image. It may touch the image or
+be separated by spaces or tabs. Apex preserves the original comment; when raw
+HTML is disabled, the current safe-HTML handling still applies.
+
+Bear comments also work with reference-style images:
+
+```markdown
+![Default][emperor]
+![Larger][emperor]<!-- {"width":320} -->
+
+[emperor]: emperor.jpg <!-- {"width":259,"height":194} -->
+```
+
+Attributes on the reference definition apply to every image using that
+reference. A comment on an explicit `![alt][id]` use applies only to that
+instance and overrides conflicting definition attributes.
+
+Allowed keys are `width`, `height`, `style`, `class`, `id`, `rel`, and
+`title`. Unsupported keys are ignored. Malformed JSON does not apply
+attributes, and the comment remains in the output. See
+[Inline Attribute Lists](Inline-Attribute-Lists#bear-image-attribute-comments)
+for complete rules and examples.
+
 **URL handling (images and links):**
 
 - URLs that contain a protocol (e.g. `http://`, `https://`) are not URL-encoded by Apex. Query parameters and special characters (e.g. `?`, `&`, `=`) in such URLs are left as-is in the output.
