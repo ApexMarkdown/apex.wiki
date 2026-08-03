@@ -1,0 +1,3 @@
+Add documentation for inline CSV/TSV table support
+
+Documentation for inline CSV/TSV table conversion feature, including fenced code blocks with table info string, alignment row support, and HTML comment markers.

@@ -48,7 +48,28 @@ var options = ApexOptions()
 options.pretty = true
 options.generateHeaderIDs = true
 let html3 = markdown.apexHTML(mode: .unified, options: options)
+
+// RTF string
+let rtf = markdown.apexRTF()
+
+// NSAttributedString — RTF importer by default (preferred); HTML as explicit fallback
+let attr = markdown.apexAttributedString()
+let attrFromHTML = markdown.apexAttributedString(source: .html)
 ```
+
+### RTF and NSAttributedString
+
+SPM's `Apex` product can emit Rich Text Format and build `NSAttributedString` values for AppKit/UIKit:
+
+| API | Result |
+|---|---|
+| `apexRTF()` / `apexRTF(mode:options:)` | RTF document string (`{\rtf1...}`) |
+| `apexAttributedString()` | `NSAttributedString` via RTF (default) |
+| `apexAttributedString(source: .html)` | Same via the HTML importer |
+
+Set `ApexOptions.outputFormat = "rtf"` when using `apexHTML`-style option dictionaries if you need the raw RTF string through the shared convert path.
+
+For clipboard or document export, write the RTF string to a `.rtf` file or load it with `NSAttributedString.DocumentType.rtf`. Piping RTF through `pbcopy` only places plain-text RTF source on the pasteboard — see [Command Line Options](Command-Line-Options#rtf-output-and-the-clipboard).
 
 ### Platform Support
 
@@ -123,6 +144,11 @@ NSString *unifiedHtml = [NSString convertWithApex:markdownText mode:ApexModeUnif
 // String literals also work (for backward compatibility)
 NSString *gfmHtml2 = [NSString convertWithApex:markdownText mode:@"gfm"];
 NSString *mmdHtml2 = [NSString convertWithApex:markdownText mode:@"multimarkdown"];
+
+// RTF
+NSString *rtf = [markdownText apexRTF];
+NSAttributedString *attr = [markdownText apexAttributedString];
+NSAttributedString *attrHTML = [markdownText apexAttributedStringUsingHTML:YES];
 ```
 
 ### API
@@ -154,6 +180,7 @@ extern NSString * const ApexModeUnified;
                         pretty:(BOOL)pretty;
 
 // Dictionary-based options configuration
+// Pass @"outputFormat": @"rtf" for RTF instead of HTML
 + (NSString *)convertWithApex:(NSString *)markdown
                          mode:(NSString *)mode
                     options:(NSDictionary<NSString *, id> * _Nullable)options;
@@ -168,6 +195,15 @@ extern NSString * const ApexModeUnified;
 // Instance methods for convenient usage
 - (NSString *)apexHTML;
 - (NSString *)apexHTMLWithMode:(NSString *)mode;
+- (NSString *)apexRTF;
+- (NSString *)apexRTFWithMode:(NSString *)mode;
+- (NSString *)apexRTFWithMode:(NSString *)mode
+                      options:(NSDictionary<NSString *, id> * _Nullable)options;
+- (NSAttributedString * _Nullable)apexAttributedString;
+- (NSAttributedString * _Nullable)apexAttributedStringUsingHTML:(BOOL)useHTML;
+- (NSAttributedString * _Nullable)apexAttributedStringWithMode:(NSString *)mode
+                                                       options:(NSDictionary<NSString *, id> * _Nullable)options
+                                                     usingHTML:(BOOL)useHTML;
 
 // Structured table of contents (flat outline entries)
 + (NSArray<NSDictionary<NSString *, id> *> *)tableOfContentsWithApex:(NSString *)markdown;

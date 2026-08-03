@@ -233,6 +233,22 @@ Nesting for collapsible sections is derived from `level`: treat the shallowest i
 
 You can also emit a Markdown TOC string via `opts.output_format = APEX_OUTPUT_TOC` and `apex_markdown_to_html(...)` (CLI: `-t toc`).
 
+### Rich Text Format (RTF)
+
+Set `opts.output_format = APEX_OUTPUT_RTF` so `apex_markdown_to_html` returns an RTF document string (same heap convention; free with `apex_free_string`). You can also call `apex_cmark_to_rtf(document, &opts)` on an already-parsed AST.
+
+```c
+apex_options opts = apex_options_default();
+opts.output_format = APEX_OUTPUT_RTF;
+char *rtf = apex_markdown_to_html(markdown, strlen(markdown), &opts);
+/* write rtf to a .rtf file, or hand off to AppKit via NSData + NSRTFTextDocumentType */
+apex_free_string(rtf);
+```
+
+On Apple platforms, the SPM `Apex` / ObjC APIs expose `apexRTF` and
+`apexAttributedString` (RTF preferred, HTML fallback) so you do not need to
+bridge the C string yourself.
+
 ### apex_free_string
 
 Free a string allocated by Apex.
@@ -423,7 +439,7 @@ These are typically enabled/disabled based on the selected mode, but can be over
 ## TOC Options
 
 - `toc_min` / `toc_max` - Inclusive heading depth for `-t toc` / `apex_markdown_to_toc_entries` and for bare HTML TOC markers (default: `1` / `3`)
-- `output_format` - Set to `APEX_OUTPUT_TOC` to return a Markdown TOC list from `apex_markdown_to_html`
+- `output_format` - Set to `APEX_OUTPUT_TOC` for a Markdown TOC list, or `APEX_OUTPUT_RTF` for Rich Text Format, from `apex_markdown_to_html`
 - `toc_entries_out` / `toc_entries_count_out` - Optional capture pointers used internally by `apex_markdown_to_toc_entries`; leave NULL for normal conversion
 
 ## Table Options

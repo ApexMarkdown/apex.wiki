@@ -1,8 +1,17 @@
 # Integrating with Pandoc
 
-Apex focuses on producing high‑quality HTML. For richer publishing targets like DOCX, PDF, RTF, OPML, ODT, and more, you can combine Apex with [Pandoc](https://pandoc.org) by piping Apex’s HTML output into Pandoc.
+Apex focuses on producing high‑quality HTML (and now **native RTF** via
+`-t rtf`). For other publishing targets like DOCX, PDF, OPML, ODT, and more, you
+can combine Apex with [Pandoc](https://pandoc.org) by piping Apex’s HTML output
+into Pandoc.
 
-The general pattern is:
+For RTF specifically, prefer Apex’s built-in writer:
+
+```bash
+apex input.md -t rtf -o output.rtf
+```
+
+Use Pandoc when you need formats Apex does not emit natively (DOCX, PDF, etc.):
 
 ```bash
 apex input.md --standalone | pandoc -f html -t FORMAT -o output.FILE
@@ -159,7 +168,8 @@ This lets you mix Apex’s metadata (front matter, `--meta-file`) with Pandoc’
 
 The same pattern works for many other Pandoc targets:
 
-- RTF
+- RTF — prefer Apex native output: `apex input.md -t rtf -o output.rtf`.
+  Pandoc remains available if you need its RTF dialect specifically:
 
   ```bash
   apex input.md --standalone \

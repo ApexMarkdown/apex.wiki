@@ -143,6 +143,7 @@ Common values include:
 - `terminal`, `cli`, `terminal256` - ANSI-colored terminal output
 - `man` - Man page roff source
 - `man-html` - Styled HTML man page
+- `rtf` - Rich Text Format (native Apex writer)
 
 `-t toc` extracts a Markdown table of contents from document headings without
 requiring a TOC marker in the source. By default it includes heading levels 1
@@ -152,6 +153,44 @@ through 3 (`#` through `###`).
 apex document.md -t toc
 apex document.md --to toc --toc-min-max 2,4
 ```
+
+### RTF output and the clipboard
+
+`-t rtf` writes a complete RTF document to stdout (or to a file with `-o`). That
+file opens in TextEdit, Word, and similar apps, and can be loaded into
+`NSAttributedString` with `NSRTFTextDocumentType`.
+
+**Redirecting or piping RTF as plain text is not the same as rich paste.**
+Commands like `apex doc.md -t rtf | pbcopy` put the *RTF source characters* on
+the pasteboard as plain text. Pasting then inserts the literal `{\rtf1...}`
+string instead of formatted text.
+
+Reliable approaches:
+
+```bash
+# Write a real .rtf file
+apex document.md -t rtf -o document.rtf
+
+# Or redirect
+apex document.md -t rtf > document.rtf
+```
+
+On macOS, to place *rich* RTF on the clipboard from a file (AppleScript):
+
+```bash
+apex document.md -t rtf -o /tmp/apex-out.rtf
+osascript -e 'set the clipboard to (read POSIX file "/tmp/apex-out.rtf" as «class RTF »)'
+```
+
+In an AppKit/UIKit app, prefer the Swift/ObjC helpers that build
+`NSAttributedString` from Apex RTF (or HTML) and then write that object to
+`NSPasteboard` / `UIPasteboard`.
+
+**Images:** Local PNG/JPEG files are embedded as RTF `\pict` automatically
+(relative paths resolve with `--base-dir`). Remote `http(s)` images are not
+downloaded; Apex emits a hyperlink using the alt text (or the label `image`
+when alt is empty). Unlike HTML, RTF embedding does not require
+`--embed-images`.
 
 ### `--toc-min-max MIN,MAX`
 
