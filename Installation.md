@@ -21,6 +21,8 @@ Simply download the appropriate archive for your platform, extract it, and add t
 
 Apex can also be built from source. This guide covers building on macOS, Linux, and other Unix-like systems.
 
+To produce a binary that runs on Ubuntu 22.04 from macOS or a newer Linux host, see [Building for Ubuntu 22](Building-for-Ubuntu-22).
+
 ### Prerequisites
 
 - CMake 3.10 or later

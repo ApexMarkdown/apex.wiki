@@ -2,6 +2,7 @@
 
 - **[Getting Started](Getting-Started)** - Your first steps with Apex
 - **[Installation](Installation)** - How to build and install Apex
+- **[Building for Ubuntu 22](Building-for-Ubuntu-22)** - Docker build for an Ubuntu 22.04 binary
 - **[Usage](Usage)** - Basic usage examples
 - **[Syntax](Syntax)** - Complete syntax reference for unified mode
 - **[Callouts](Callouts)** - All supported callout formats and flag requirements

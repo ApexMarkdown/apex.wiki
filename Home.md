@@ -8,6 +8,7 @@ Welcome to the Apex documentation wiki! Apex is a unified Markdown processor tha
 
 - **[Getting Started](Getting-Started)** - Your first steps with Apex
 - **[Installation](Installation)** - How to build and install Apex
+- **[Building for Ubuntu 22](Building-for-Ubuntu-22)** - Docker build for an Ubuntu 22.04 binary
 - **[Usage](Usage)** - Basic usage examples
 - **[Syntax](Syntax)** - Complete syntax reference for unified mode
 - **[Modes](Modes)** - Understanding processor modes
