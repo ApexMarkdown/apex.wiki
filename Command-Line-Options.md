@@ -1402,6 +1402,27 @@ For complete documentation of citation syntax and bibliography features, see [Ci
 
 **Note:** Indices are supported in **MultiMarkdown** and **unified** modes. Enabled by default in these modes.
 
+### `--concordance FILE`
+
+Load a TextIndex concordance file (tab-separated) and automatically insert index marks for matching terms before TextIndex processing.
+
+**Behavior:**
+- Column 1 is a word or regular expression to find; optional column 2 is inserted after `{^` in the generated `[match]{^col2}` mark
+- All-lowercase patterns are case-insensitive; mixed-case or a leading `=` is case-sensitive
+- Can be used multiple times; enables indices and TextIndex syntax
+- Skips matches inside existing index marks, `{index}` directives, and HTML tags
+- Relative paths resolve against `--base-dir` when set
+
+**Example:**
+```bash
+apex document.md --concordance terms.tsv
+apex document.md --concordance core.tsv --concordance extra.tsv
+```
+
+**Format reference:** [TextIndex concordance files](https://mattgemmell.scot/textindex/#concordance-files)
+
+For more detail and a sample concordance file, see [Indices](Indices#concordance-files).
+
 ### `--indices`
 
 Enable index processing with mmark, TextIndex, and Leanpub syntax support.

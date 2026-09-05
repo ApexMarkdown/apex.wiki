@@ -716,6 +716,10 @@ Niagara{i: "Niagara!cataract"} is a waterfall.
 Sabbath{i: "Sabbath, the"} afternoon.
 ```
 
+### Concordance Files
+
+Use `--concordance FILE` to load a TextIndex tab-separated concordance and auto-insert `[match]{^...}` marks before index processing. See [Indices](Indices#concordance-files) for format details and examples.
+
 ### Index Generation
 
 The index is automatically generated at the end of the document or at the `<!--INDEX-->` marker if present:

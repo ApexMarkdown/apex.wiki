@@ -10,6 +10,7 @@ Apex supports automatic index generation from index markers in your Markdown doc
 
 **Index features:**
 - Three syntaxes supported: mmark, TextIndex, and Leanpub
+- Optional concordance files (`--concordance`) to auto-mark terms from a TSV word list
 - Automatic alphabetical sorting
 - Optional grouping by first letter
 - Hierarchical sub-items
@@ -149,7 +150,50 @@ When the `<!--INDEX-->` marker is present, the index is inserted at that locatio
 
 **Leanpub compatibility:** Apex also accepts `{index}` as a placement marker (as used in Leanpub/Markua). The literal `{index}` is replaced with `<!--INDEX-->` during preprocessing, so it is always removed from the output—either replaced by the generated index or left as an invisible HTML comment when the index is suppressed. This matches Leanpub’s behavior where the index is placed at the marker (Leanpub moves it to the very end of the book regardless; in Apex the index appears at the marker position).
 
+## Concordance Files
+
+A concordance file is a tab-separated word list that Apex can use to auto-insert TextIndex marks before normal index processing. Use it sparingly for critical terms; intentional `{^}` marks remain the better approach for a curated index.
+
+**CLI:**
+```bash
+apex document.md --concordance terms.tsv
+```
+
+`--concordance` can be repeated. Providing a concordance file enables indices and TextIndex syntax. Relative paths resolve against `--base-dir` when set.
+
+**File format** (TextIndex-compatible):
+
+- Columns are tab-separated (multiple tabs collapse)
+- Column 1: word or regular expression to find in the document
+- Column 2 (optional): inserted literally after `{^` in the generated mark
+- All-lowercase column 1 is case-insensitive; mixed-case or a leading `=` is case-sensitive (use `\=` for a literal leading `=`)
+- Blank lines, whitespace-only lines, and lines starting with `#` are ignored
+- Matches inside existing index marks, `{index}` directives, and HTML tags are skipped
+
+**Example:**
+```text
+# pattern<TAB>optional mark body after {^
+widget	gadget
+=MacBook	"Apple laptop"
+config(uration)?s?\b	|firmware
+```
+
+That turns occurrences of `widget` into `[widget]{^gadget}`, `MacBook` into `[MacBook]{^"Apple laptop"}`, and so on, then TextIndex processes those marks as usual.
+
+**Format reference:** [TextIndex concordance files](https://mattgemmell.scot/textindex/#concordance-files)
+
+**Limitation:** Concordance runs on the main document text before includes are expanded, so terms that appear only in included files are not auto-marked.
+
 ## Command-Line Options
+
+### `--concordance FILE`
+
+Load a TextIndex concordance file and automatically insert index marks for matching terms. See [Concordance Files](#concordance-files) above for format details.
+
+**Example:**
+```bash
+apex document.md --concordance terms.tsv
+```
 
 ### `--indices`
 
