@@ -54,6 +54,23 @@ Renders as:
 </details>
 ```
 
+### Title Markup and Nesting
+
+Everything on the marker line after `[!TYPE]` is the title, including inline markup (bold, emphasis, code, links, emoji). Callouts can be nested with additional `>` levels, and callout bodies can contain GFM tables and task lists at any depth. A `>` line with nothing else on it separates sibling nested callouts:
+
+```markdown
+> [!info]+ **IN-FLIGHT STATUS**
+> > [!info]+ **PROMISES**
+> > | Who | Date |
+> > | --- | ---- |
+> > | Jane | 26-09-03 |
+>
+> > [!todo]- ⚡ **NEXT ACTIONS**
+> > - [ ] Follow up
+```
+
+Renders the outer callout with `<summary><strong>IN-FLIGHT STATUS</strong></summary>` and two nested callouts inside it, one containing a table and one containing a task list checkbox.
+
 ## Python Markdown / markdown-callouts
 
 This syntax is **disabled by default**.
