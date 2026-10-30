@@ -254,6 +254,7 @@ Common top-level keys:
 - **blockquote** – Blockquote marker and text color (`blockquote.character`, `blockquote.color`).
 - **table** – Table border/style (`table.border`, optional `table.bold`).
 - **list_marker** – Style for bullet and numbered list markers (e.g. `*`, `1.`, `2.`). When unset, markers use **bold bright red**.
+- **metadata** – Document metadata header. `metadata.key` styles the key and colon (blank inherits `metadata.color`). `metadata.color` styles the value. `metadata.border` styles the double-line rule under the block. Omitted styles are dim. `metadata.marker` is ignored.
 
 For any element that has a **color** field, you can add **`bold: true`** to make that element bold in addition to its color.
 
@@ -276,6 +277,11 @@ code_span:
 code_block:
   color: "white on_black"
   bold: true
+
+metadata:
+  key: d
+  color: d
+  border: d
 ```
 
 Color values can use names like **red**, **bright_blue**, **intense_red**, and 256-color forms like **38;5;nnn**. The **b** prefix (or **bold: true** in structured keys) enables bold. See existing themes in the repo or in `~/.config/apex/terminal/themes/` for more examples.
