@@ -1250,7 +1250,7 @@ Most command-line options can be controlled via document metadata, allowing diff
 - `indices`, `wikilinks`, `wikilink-sanitize`, `includes`, `relaxed-tables`, `grid-tables`, `per-cell-alignment`, `alpha-lists`, `mixed-lists`
 - `sup-sub`, `strikethrough`, `autolink`, `transforms`, `unsafe`, `tables`, `footnotes`
 - `smart`, `math`, `ids`, `header-anchors`, `embed-images`, `image-captions`
-- `link-citations`, `show-tooltips`, `suppress-bibliography`, `suppress-index`
+- `link-citations`, `show-tooltips`, `suppress-bibliography`, `footnotes-before-citations`, `suppress-index`
 - `group-index-by-letter`, `obfuscate-emails`, `pretty`, `standalone`, `hardbreaks`
 - `plugins` (see [Plugins](Plugins) for details on per-document plugin control)
 - `emoji-autocorrect`, `markdown-in-html`
@@ -1395,6 +1395,34 @@ apex document.md --bibliography refs.bib --show-tooltips
 ```
 
 **Note:** This adds `title` attributes to citation links. CSS is required to style the tooltips.
+
+### `--footnotes-before-citations`, `--no-footnotes-before-citations`
+
+Keep the footnotes section before an automatically appended bibliography, or place the bibliography before the footnotes section.
+
+**Behavior:**
+- Default is on: footnotes section, then bibliography. This matches earlier Apex output.
+- `--no-footnotes-before-citations` inserts an automatically placed bibliography immediately before `<section class="footnotes">` when that section is present
+- If there is no footnotes section, the bibliography is still appended at the end
+- Explicit placement is left unchanged. `<!-- REFERENCES -->`, `{backmatter}`, and an existing `<div id="refs">` still receive the bibliography at that spot, and the footnotes section stays at the end
+- `--page-break-before-footnotes` still inserts the break immediately before the footnotes section in both orders
+- The index stays last
+
+**Examples:**
+```bash
+# Default: footnotes, then bibliography
+apex document.md --bibliography refs.bib
+
+# Bibliography, then footnotes
+apex document.md --bibliography refs.bib --no-footnotes-before-citations
+```
+
+**Configuration:**
+```yaml
+---
+footnotes-before-citations: false
+---
+```
 
 For complete documentation of citation syntax and bibliography features, see [Citations](Citations).
 

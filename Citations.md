@@ -297,7 +297,7 @@ See [@doe99] and [@smith2000] for details.
 </div>
 ```
 
-If no `<!-- REFERENCES -->` marker is found, the bibliography is appended to the end of the document.
+If no `<!-- REFERENCES -->` marker is found, the bibliography is appended to the end of the document. When the document also has footnotes, the default order is the footnotes section, then the bibliography. See [Footnotes and Bibliography Order](#footnotes-and-bibliography-order).
 
 ## Citation Options
 
@@ -321,6 +321,25 @@ Use `--no-bibliography` to suppress bibliography output while still processing c
 ```bash
 apex document.md --bibliography refs.bib --no-bibliography
 ```
+
+### Footnotes and Bibliography Order
+
+By default, an automatically appended bibliography follows the footnotes section. Use `--no-footnotes-before-citations` to put the bibliography first and the footnotes after it:
+
+```bash
+apex document.md --bibliography refs.bib --no-footnotes-before-citations
+```
+
+The same setting is available in metadata:
+
+```markdown
+---
+bibliography: refs.bib
+footnotes-before-citations: false
+---
+```
+
+This only affects automatic placement. If the document contains `<!-- REFERENCES -->`, `{backmatter}`, or `<div id="refs">`, the bibliography is still inserted there, and the footnotes section stays at the end.
 
 ### Citation Style (CSL)
 

@@ -625,7 +625,7 @@ Combined reference: [@RFC1034@STD3].
 
 ### Bibliography
 
-Bibliography is automatically generated from cited entries and inserted at the `<!-- REFERENCES -->` marker or appended to the end of the document.
+Bibliography is automatically generated from cited entries and inserted at the `<!-- REFERENCES -->` marker or appended to the end of the document. By default an appended bibliography follows the footnotes section. `--no-footnotes-before-citations` places that bibliography before the footnotes instead.
 
 **Bibliography marker:**
 ```markdown
