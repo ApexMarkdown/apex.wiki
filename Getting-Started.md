@@ -57,6 +57,14 @@ apex document.md --standalone --title "My Document" --style styles.css
 apex document.md --pretty
 ```
 
+### Convert to Rich Text Format
+
+```bash
+apex document.md -t rtf -o document.rtf
+```
+
+See [Generating RTF](Generating-RTF) for details.
+
 ### Disable Automatic Header IDs
 
 ```bash
@@ -82,5 +90,6 @@ apex document.md --no-relaxed-tables
 - Learn about all available [syntax features](Syntax)
 - Understand [processor modes](Modes)
 - Explore [command line options](Command-Line-Options)
+- Convert Markdown to [Rich Text Format](Generating-RTF)
 - Check out the [C API](C-API) for programmatic use
 

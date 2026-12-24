@@ -347,3 +347,4 @@ For pagination without images (or prose-only docs), use `paginate: true` instead
 
 - [Command Line Options](Command-Line-Options) – Full list of CLI flags, including `-t`/`--to`, `--theme`, and `--width`.
 - [Configuration](Configuration) – Config file and metadata behavior.
+- [Generating RTF](Generating-RTF) – Native Rich Text Format output.

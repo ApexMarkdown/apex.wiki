@@ -12,6 +12,7 @@
 - **[Quarto Mode](Quarto-Mode)** - Pandoc/Quarto markdown (`--mode quarto`)
 - **[Command Line Options](Command-Line-Options)** - All CLI flags explained
 - **[Rendering Markdown in the Terminal](Rendering-Markdown-In-Terminal)** - Terminal output (`-t terminal`, `-t terminal256`), themes, pagination (`-p`, `--paginate-symbols`), inline images, and `--width`
+- **[Generating RTF](Generating-RTF)** - Native Rich Text Format output using `apex -t rtf`
 - **[Generating Man Pages](Generating-Man-Pages)** - Generate man pages from Markdown using `apex -t man`
 - **[Multi-file Documents](Multi-File-Documents)** - Combining multiple files with `--combine`, `--mmd-merge`, and includes
 - **[Citations](Citations)** - Citations and bibliography guide

@@ -143,7 +143,7 @@ Common values include:
 - `terminal`, `cli`, `terminal256` - ANSI-colored terminal output
 - `man` - Man page roff source
 - `man-html` - Styled HTML man page
-- `rtf` - Rich Text Format (native Apex writer)
+- `rtf` - Rich Text Format (native Apex writer). See [Generating RTF](Generating-RTF).
 
 `-t toc` extracts a Markdown table of contents from document headings without
 requiring a TOC marker in the source. By default it includes heading levels 1
@@ -158,7 +158,8 @@ apex document.md --to toc --toc-min-max 2,4
 
 `-t rtf` writes a complete RTF document to stdout (or to a file with `-o`). That
 file opens in TextEdit, Word, and similar apps, and can be loaded into
-`NSAttributedString` with `NSRTFTextDocumentType`.
+`NSAttributedString` with `NSRTFTextDocumentType`. See [Generating RTF](Generating-RTF)
+for a short walkthrough.
 
 **Redirecting or piping RTF as plain text is not the same as rich paste.**
 Commands like `apex doc.md -t rtf | pbcopy` put the *RTF source characters* on

@@ -5,7 +5,7 @@ Apex focuses on producing high‑quality HTML (and now **native RTF** via
 can combine Apex with [Pandoc](https://pandoc.org) by piping Apex’s HTML output
 into Pandoc.
 
-For RTF specifically, prefer Apex’s built-in writer:
+For RTF specifically, prefer Apex’s built-in writer. See [Generating RTF](Generating-RTF):
 
 ```bash
 apex input.md -t rtf -o output.rtf

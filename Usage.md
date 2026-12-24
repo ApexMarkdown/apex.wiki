@@ -93,6 +93,16 @@ Format HTML with indentation and whitespace:
 apex document.md --pretty
 ```
 
+### Rich Text Format
+
+Write a complete RTF document with Apex’s native writer:
+
+```bash
+apex document.md -t rtf -o document.rtf
+```
+
+The `.rtf` file opens in TextEdit, Word, and similar apps. See [Generating RTF](Generating-RTF) for clipboard notes and image embedding.
+
 ## Header IDs
 
 ### Default Behavior
@@ -235,6 +245,12 @@ apex document.md --pretty --standalone --title "Documentation" > docs.html
 
 ```bash
 apex --mode gfm document.md > output.html
+```
+
+### Rich Text Format
+
+```bash
+apex document.md -t rtf -o document.rtf
 ```
 
 ## Programmatic Usage

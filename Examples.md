@@ -16,6 +16,14 @@ apex document.md > output.html
 echo "# Hello World" | apex
 ```
 
+### Markdown to RTF
+
+```bash
+apex document.md -t rtf -o document.rtf
+```
+
+See [Generating RTF](Generating-RTF) for clipboard notes and image embedding.
+
 ## Blog Post Generation
 
 Generate a complete blog post with custom styling:
@@ -274,4 +282,5 @@ apex input.md | sed 's/<h1>/<h1 class="title">/g' > output.html
 - [Usage](Usage) - More usage patterns
 - [Syntax](Syntax) - Syntax examples
 - [Command Line Options](Command-Line-Options) - All available options
+- [Generating RTF](Generating-RTF) - Native Rich Text Format output
 
